@@ -73,7 +73,7 @@
         if ($("leadTime")) $("leadTime").textContent = "🧡 " + settings.lead_time_text;
         const topText = settings.announcement ||
             (settings.shipping_enabled && settings.free_shipping_from != null
-                ? "🚗 Gratis levering aan huis vanaf " + S.euro(settings.free_shipping_from) + " · 🏠 afhalen altijd gratis"
+                ? "🚗 Gratis levering vanaf " + S.euro(settings.free_shipping_from) + " in België & Nederland · 🏠 afhalen gratis"
                 : "");
         if (topText && $("topBar")) {
             $("topBar").textContent = topText;
@@ -85,7 +85,7 @@
             $("trustShipping").classList.toggle("hidden", !settings.shipping_enabled);
             if (settings.free_shipping_from != null) {
                 $("trustShipping").querySelector("div").innerHTML =
-                    "<strong>Gratis levering</strong><br>aan huis vanaf " + S.euro(settings.free_shipping_from);
+                    "<strong>Gratis levering</strong><br>vanaf " + S.euro(settings.free_shipping_from) + " in BE &amp; NL";
             }
         }
 

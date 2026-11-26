@@ -442,9 +442,12 @@ a.plain:hover { color: var(--accent-dark); }
 }
 @media (min-width: 561px) { .show-sm { display: none; } }
 @media (max-width: 420px) {
-    .hide-xs { display: none; }
-    .header-links > a { font-size: 1.2rem; padding: 2px 6px; }
+    /* Korte tekst naast de pijl blijven tonen, zodat duidelijk is waar hij naartoe gaat */
+    .header-links > a {
+        font-size: .85rem; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px;
+    }
 }
+@media (max-width: 340px) { .hide-xs { display: none; } }
 .shop-header .container { flex-wrap: nowrap; }
 .brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .header-links { flex-shrink: 0; }
@@ -499,7 +502,35 @@ footer.site-footer .wave path { fill: #fff5f0; }
 }
 body:not(.admin) { display: flex; flex-direction: column; }
 body:not(.admin) > main { flex: 1 0 auto; width: min(1120px, 92%); }
-@media (max-width: 720px) { .footer-grid { grid-template-columns: 1fr; gap: 18px; } }
+@media (max-width: 720px) {
+    .footer-grid { grid-template-columns: 1fr; gap: 18px; }
+    /* linkjes naast elkaar i.p.v. een lange lijst */
+    .footer-grid > :nth-child(2) ul { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+}
+
+/* ---------- compactere bovenkant op gsm: sneller bij de producten ---------- */
+@media (max-width: 560px) {
+    .top-bar { font-size: .78rem; padding: 6px 10px; }
+    .hero { padding: 26px 0 8px; }
+    .hero-wrap .hero { padding-bottom: 40px; }
+    .hero p { font-size: .95rem; margin-top: 8px; }
+    .notice { padding: 8px 12px; margin-top: 12px; font-size: .88rem; }
+    .trust-bar { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .trust-bar li { padding: 8px 10px; gap: 8px; font-size: .74rem; line-height: 1.35; }
+    .trust-bar li span { font-size: 1.15rem; }
+    .brand { font-size: .95rem; }
+    /* filters: categorieën horizontaal scrollen, zoeken + sorteren op één rij */
+    .filters { gap: 8px; padding-top: 12px; }
+    .chips {
+        flex-wrap: nowrap; overflow-x: auto; width: calc(100% + 4vw); margin-right: -4vw;
+        padding-bottom: 4px; scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; }
+    .filter-tools { flex-wrap: nowrap; width: 100%; }
+    .filter-tools input { width: auto; flex: 1; min-width: 0; }
+    .filter-tools select { flex: 0 0 auto; max-width: 42%; }
+}
 .footer-grid h4 { font-family: "Fredoka", "Poppins", sans-serif; color: var(--text); font-size: 1.05rem; margin-bottom: 8px; }
 .footer-grid ul { list-style: none; display: grid; gap: 4px; }
 .footer-grid li { overflow-wrap: anywhere; }
