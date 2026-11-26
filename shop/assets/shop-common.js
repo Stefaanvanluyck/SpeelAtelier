@@ -24,7 +24,8 @@ window.SHOP = (function () {
     }
 
     function euro(n) {
-        return "€ " + Number(n || 0).toFixed(2).replace(".", ",");
+        // Vaste spatie: "€" en het bedrag nooit over twee regels
+        return "€\u00a0" + Number(n || 0).toFixed(2).replace(".", ",");
     }
 
     function formatDate(d) {

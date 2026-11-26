@@ -43,7 +43,7 @@
     <div class="container">
         <a class="brand" href="./">🌿 Kleine Wonderwereld <small>Webshop</small></a>
         <nav class="header-links">
-            <a href="./" aria-label="Alle producten">←<span class="hide-sm"> Alle</span><span class="hide-xs"> producten</span></a>
+            <a href="./" aria-label="Alle producten">←<span class="hide-sm"> Alle producten</span><span class="show-sm"> Terug</span></a>
             <button class="cart-button" id="cartButton" type="button" aria-label="Winkelmandje openen">
                 🛒 Mandje <span class="cart-badge" id="cartBadge">0</span>
             </button>
@@ -181,9 +181,9 @@
     <div class="drawer-foot">
         <div class="totals" id="totals"></div>
         <div class="error" id="checkoutError" role="alert"></div>
-        <div style="display:flex;gap:10px;justify-content:space-between">
-            <button class="btn secondary hidden" type="button" id="backButton">← Terug</button>
-            <button class="btn" type="button" id="nextButton" style="margin-left:auto">Afrekenen</button>
+        <div class="drawer-actions">
+            <button class="btn secondary hidden" type="button" id="backButton" aria-label="Terug naar je mandje">←<span class="hide-sm"> Terug</span></button>
+            <button class="btn" type="button" id="nextButton">Afrekenen</button>
         </div>
     </div>
 </aside>

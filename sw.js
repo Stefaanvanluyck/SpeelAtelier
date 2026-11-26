@@ -1,4 +1,4 @@
-const CACHE_NAME = "kleine-wonderwereld-v8";
+const CACHE_NAME = "kleine-wonderwereld-v9";
 const ASSETS = [
     "./",
     "./index.html",

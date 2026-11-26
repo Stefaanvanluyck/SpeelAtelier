@@ -299,7 +299,8 @@
             '<div class="product-img">' + badgeHtml(p) +
             '<div class="zoom-wrap" id="zoomWrap" role="button" tabindex="0" aria-label="Foto vergroten">' +
             '<img id="mainImg" class="main-img" src="' + S.imageUrl(images[0]) + '" alt="' + S.escapeHtml(p.name) + '">' +
-            '<span class="zoom-hint" aria-hidden="true">🔍 Klik om te vergroten</span></div>' +
+            '<span class="zoom-hint" aria-hidden="true">🔍 ' +
+            (window.matchMedia && matchMedia("(hover: none)").matches ? "Tik" : "Klik") + ' om te vergroten</span></div>' +
             (images.length > 1
                 ? '<div class="thumbs">' + images.map(function (im, i) {
                     return '<img src="' + S.imageUrl(im) + '" alt="Foto ' + (i + 1) + '" data-thumb="' + S.imageUrl(im) + '"' +
@@ -468,7 +469,7 @@
         const list = same.concat(sortProducts(others)).slice(0, 4);
         if (!list.length) return "";
         return '<section class="related"><h2>Misschien vind je dit ook leuk</h2>' +
-            '<div class="grid">' + list.map(cardHtml).join("") + "</div></section>";
+            '<div class="grid related-row">' + list.map(cardHtml).join("") + "</div></section>";
     }
 
     async function shareProduct() {
@@ -620,8 +621,8 @@
             const pct = Math.min(100, ((tt.subtotal - tt.discount) / freeFrom) * 100);
             $("cartLines").insertAdjacentHTML("afterbegin",
                 '<div class="ship-progress"><p>' + (left > 0
-                    ? "Nog <strong>" + S.euro(left) + "</strong> tot gratis levering aan huis 🚗"
-                    : "🎉 We leveren je bestelling <strong>gratis aan huis</strong>!") + "</p>" +
+                    ? "Nog <strong>" + S.euro(left) + "</strong> tot gratis levering 🚗"
+                    : "🎉 We leveren je bestelling <strong>gratis</strong> (België &amp; Nederland)!") + "</p>" +
                 '<div class="bar"><div style="width:' + pct.toFixed(0) + '%"></div></div></div>');
         }
 
@@ -633,7 +634,8 @@
         if (step === "checkout" && deliveryMethod() === "shipping") {
             html += '<div><span>Levering</span><span>' + (t.shipping ? S.euro(t.shipping) : "gratis") + '</span></div>';
         } else if (step === "cart" && settings.shipping_enabled && lines.length) {
-            html += '<div class="muted"><span>Levering</span><span>' +
+            // Label boven de uitleg, anders loopt de tekst op gsm in elkaar ("Leveringafhalen…")
+            html += '<div class="muted stack"><span>Levering</span><span>' +
                 (settings.pickup_enabled ? "afhalen gratis · " : "") +
                 "aan huis " + S.euro(settings.shipping_cost) +
                 (settings.free_shipping_from != null ? " (gratis vanaf " + S.euro(settings.free_shipping_from) + ")" : "") +
@@ -646,9 +648,12 @@
             S.euro(step === "checkout" ? t.total : t.subtotal - t.discount) + '</span></div>';
         html += '<div class="price-note">' + PRICE_NOTE + "</div>";
         $("totals").innerHTML = html;
+        $("totals").classList.toggle("is-checkout", step === "checkout");
 
         $("nextButton").disabled = !lines.length || !settings.shop_open || busy;
-        $("nextButton").textContent = step === "cart" ? "Afrekenen" : (busy ? "Even geduld…" : "Bestellen en betalen " + S.euro(t.total));
+        if (step === "cart") $("nextButton").textContent = "Afrekenen";
+        else if (busy) $("nextButton").textContent = "Even geduld…";
+        else $("nextButton").innerHTML = "Bestellen en betalen <span class=\"btn-amount\">" + S.euro(t.total) + "</span>";
     }
 
     function renderDeliveryChoice() {
