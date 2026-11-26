@@ -31,7 +31,8 @@ import {
 } from "../_shared/shop.ts";
 
 const MAX_LINES = 30;
-const RATE_LIMIT_PER_10_MIN = 20;
+const RATE_LIMIT_PER_EMAIL = 5;
+const RATE_LIMIT_UNPAID_PER_10_MIN = 100;
 
 function str(v: unknown, max: number): string {
     return String(v ?? "").trim().slice(0, max + 1);
@@ -210,12 +211,21 @@ async function handle(req: Request, headers: Record<string, string>): Promise<Re
     // ------------------------------------------------------------------
     // 5. Eenvoudige flood-bescherming
     // ------------------------------------------------------------------
+    // Per e-mailadres: max. RATE_LIMIT_PER_EMAIL pogingen per 10 minuten.
+    // Globaal: enkel onbetaalde bestellingen tellen mee, zodat een drukke
+    // lancering (veel echte, betaalde orders) de checkout niet blokkeert.
     const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-    const { count } = await sb
-        .from("shop_orders")
-        .select("id", { count: "exact", head: true })
-        .gt("created_at", since);
-    if ((count ?? 0) >= RATE_LIMIT_PER_10_MIN) {
+    const [{ count: emailCount }, { count: unpaidCount }] = await Promise.all([
+        sb.from("shop_orders")
+            .select("id", { count: "exact", head: true })
+            .gt("created_at", since)
+            .eq("email", email),
+        sb.from("shop_orders")
+            .select("id", { count: "exact", head: true })
+            .gt("created_at", since)
+            .neq("payment_status", "paid"),
+    ]);
+    if ((emailCount ?? 0) >= RATE_LIMIT_PER_EMAIL || (unpaidCount ?? 0) >= RATE_LIMIT_UNPAID_PER_10_MIN) {
         return json({ error: "Te veel bestellingen op korte tijd. Probeer binnen enkele minuten opnieuw." }, 429, headers);
     }
 

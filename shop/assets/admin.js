@@ -1463,14 +1463,37 @@
         renderPreview();
     }
 
+    // Verkleint een foto in de browser (max. 1600 px, WebP) zodat gsm-foto's
+    // van enkele MB niet ongewijzigd in de webshop belanden. Valt terug op het
+    // origineel als de browser dit niet ondersteunt of als het niet kleiner wordt.
+    const IMG_MAX_SIDE = 1600;
+    async function shrinkImage(file) {
+        try {
+            if (typeof createImageBitmap !== "function") return file;
+            const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+            const scale = Math.min(1, IMG_MAX_SIDE / Math.max(bmp.width, bmp.height));
+            const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(bmp, 0, 0, w, h);
+            if (bmp.close) bmp.close();
+            const blob = await new Promise(function (res) { canvas.toBlob(res, "image/webp", 0.82); });
+            if (!blob || blob.type !== "image/webp" || blob.size >= file.size) return file;
+            return blob;
+        } catch (e) {
+            return file;
+        }
+    }
+
     async function uploadImages(files) {
         const dz = $("dropzone");
         if (dz) dz.classList.add("busy");
-        for (const file of files) {
-            if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 10 * 1024 * 1024) {
-                toast(file.name + ": enkel jpg/png/webp tot 10 MB.", true);
+        for (const original of files) {
+            if (!/^image\/(jpeg|png|webp)$/.test(original.type) || original.size > 10 * 1024 * 1024) {
+                toast(original.name + ": enkel jpg/png/webp tot 10 MB.", true);
                 continue;
             }
+            const file = await shrinkImage(original);
             const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
             const path = "products/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
             const { error } = await sb.storage.from("shop-products").upload(path, file, { contentType: file.type });

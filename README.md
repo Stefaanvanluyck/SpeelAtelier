@@ -16,7 +16,7 @@ Website van het sensorisch speelatelier van juf Valerie (Kalmthout), voor kinder
   - Backend: `supabase/sql/shop.sql` en de functies `shop-*` (zie `supabase/README.md`, sectie Webshop)
 
 ## Techniek
-Statische HTML/CSS/JS zonder buildstap. Backend: Supabase. Betalingen: Mollie. Mails: EmailJS. Hosting: GitHub Pages (zie `CNAME`).
+Statische HTML/CSS/JS zonder buildstap. Backend: Supabase. Betalingen: Mollie. Mails: Gmail SMTP (webshop) en EmailJS (inschrijvingen). Hosting: GitHub Pages (zie `CNAME`).
 
 ## Lokaal draaien
 `python -m http.server 8000` en open http://localhost:8000.

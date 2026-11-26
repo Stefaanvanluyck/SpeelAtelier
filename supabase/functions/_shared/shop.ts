@@ -392,12 +392,13 @@ export async function sendOrderConfirmation(order: Order, invoice: Invoice | nul
         `<a href="${withdrawLink(order)}">Herroepingsformulier</a></p>` +
         `<p>Liefs,<br>${escapeHtml(settings.business_name)}</p>`;
 
-    await sendShopEmail(
+    const sent = await sendShopEmail(
         order.email,
         `Bevestiging bestelling ${order.order_number}`,
         html,
         settings.business_email,
     );
+    if (!sent) console.error(`Bevestigingsmail voor ${order.order_number} NIET verstuurd naar klant.`);
 
     const adminTo = SHOP_ADMIN_EMAIL || settings.business_email;
     if (adminTo) {
@@ -414,6 +415,7 @@ export async function sendOrderConfirmation(order: Order, invoice: Invoice | nul
             `<p><a href="${BASE_URL}/shop/admin.html">Open de webshop-admin</a></p>`;
         await sendShopEmail(adminTo, `🛒 Nieuwe bestelling ${order.order_number}`, adminHtml, order.email);
     }
+    return sent;
 }
 
 export async function sendStatusEmail(order: Order, status: string) {

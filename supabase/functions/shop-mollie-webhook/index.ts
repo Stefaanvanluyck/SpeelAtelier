@@ -123,8 +123,10 @@ Deno.serve(async (req: Request) => {
                 .eq("id", orderId);
         }
         try {
-            await sendOrderConfirmation(paidOrder, invoice);
-            if (invoice) {
+            const sent = await sendOrderConfirmation(paidOrder, invoice);
+            // Enkel als "gemaild" markeren als de mail echt vertrok, zodat de
+            // admin ziet welke facturen nog (opnieuw) verstuurd moeten worden.
+            if (invoice && sent) {
                 await sb.from("shop_invoices").update({ emailed_at: new Date().toISOString() }).eq("id", invoice.id);
             }
         } catch (err) {

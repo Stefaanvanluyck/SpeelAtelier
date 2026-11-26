@@ -24,7 +24,7 @@ import {
     sendShopEmail,
 } from "../_shared/shop.ts";
 
-const RATE_LIMIT_PER_10_MIN = 20;
+const RATE_LIMIT_PER_EMAIL = 5;
 
 function str(v: unknown, max: number): string {
     return String(v ?? "").trim().slice(0, max + 1);
@@ -53,11 +53,12 @@ Deno.serve(async (req: Request) => {
         }
         if ((reason?.length ?? 0) > 1000) return json({ error: "De reden is te lang (max. 1000 tekens)." }, 400, headers);
 
-        // Eenvoudige flood-bescherming
+        // Flood-bescherming per e-mailadres (een globale limiet zou door
+        // derden misbruikt kunnen worden om echte herroepingen te blokkeren)
         const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
         const { count } = await sb.from("shop_withdrawals")
-            .select("id", { count: "exact", head: true }).gt("created_at", since);
-        if ((count ?? 0) >= RATE_LIMIT_PER_10_MIN) {
+            .select("id", { count: "exact", head: true }).gt("created_at", since).eq("email", email);
+        if ((count ?? 0) >= RATE_LIMIT_PER_EMAIL) {
             return json({ error: "Even te druk. Probeer binnen enkele minuten opnieuw of mail ons." }, 429, headers);
         }
 
