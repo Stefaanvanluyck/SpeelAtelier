@@ -498,6 +498,7 @@ body.admin .bulk-bar .btn.secondary { background: transparent; color: #fff; bord
     body.admin > *:not(#printArea) { display: none !important; }
     body.admin { display: block !important; }
     #printArea { display: block !important; }
+    #printArea, #printArea * { visibility: visible !important; }
     .slabel.empty { outline: 0; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
