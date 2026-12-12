@@ -2760,6 +2760,27 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     .steps{grid-template-columns:1fr}
 }
 
+/* Eerstvolgende sessies bovenaan */
+.next-sessions{padding-top:60px;padding-bottom:40px}
+.next-sessions h2{margin-bottom:28px;font-size:clamp(1.7rem,4.5vw,2.6rem)}
+.next-sessions-list{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.next-sessions-list .session-card{flex-direction:column;align-items:stretch;text-align:left;height:100%}
+.next-sessions-list .session-card .btn{margin-top:auto;width:100%}
+.next-sessions-more{text-align:center;margin-top:22px}
+.next-sessions-more a{color:var(--accent);font-weight:700;text-decoration:none}
+.next-sessions-more a:hover{text-decoration:underline}
+@media (max-width:900px){
+    .next-sessions-list{
+        grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;
+        overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 14px;
+        -webkit-overflow-scrolling:touch;
+    }
+    .next-sessions-list .session-card{scroll-snap-align:start}
+}
+/* Planning-link in het menu laten opvallen */
+nav a.nav-cta{background:var(--accent);color:#fff;padding:6px 14px;border-radius:999px}
+nav a.nav-cta:hover{color:#fff;filter:brightness(1.05)}
+
 /* Afsluitende oproep */
 .closing-cta{
     text-align:center;background:linear-gradient(135deg,#fff0f3,#eef8ee);
@@ -2956,13 +2977,13 @@ margin-left:0;
     <div class="nav-links"
          id="navLinks">
 
+        <a href="#planning" class="nav-cta" id="navPlanningLink">📅 Planning</a>
+
         <a href="#over">Over</a>
 
         <a href="#aanpak">Aanpak</a>
 
         <a href="#overmij">Juf Valerie</a>
-
-        <a href="#planning">Planning</a>
 
         <a href="#prijzen">Prijzen</a>
 
@@ -3081,8 +3102,9 @@ margin-left:0;
 
         <button class="btn secondary"
                 onclick="
-    document
-        .getElementById('planning')
+    (document.getElementById('nextSessions').hidden
+        ? document.getElementById('planning')
+        : document.getElementById('nextSessions'))
         .scrollIntoView({behavior:'smooth'})
     ">
 
@@ -3190,6 +3212,23 @@ margin-left:0;
      REVIEWS — KORTE STRIP ("Wat ouders zeggen")
      Gevuld door renderReviewStrip() na loadTestimonials().
 ========================================================= -->
+
+<!-- =========================================================
+     EERSTVOLGENDE SESSIES (gevuld door renderNextSessionsStrip)
+========================================================= -->
+
+<section id="nextSessions" class="next-sessions" aria-labelledby="nextSessionsTitle" hidden>
+
+    <span class="section-eyebrow">Planning</span>
+    <h2 id="nextSessionsTitle">Eerstvolgende sessies</h2>
+
+    <div id="nextSessionsList" class="next-sessions-list"></div>
+
+    <p class="next-sessions-more">
+        <a href="#planning">Bekijk de volledige kalender →</a>
+    </p>
+
+</section>
 
 <section id="reviewStrip" class="review-strip" aria-labelledby="reviewStripTitle" hidden>
     <div class="rs-inner">
@@ -9828,6 +9867,32 @@ margin-left:0;
                 )
                 .join("");
 
+        renderNextSessionsStrip(container);
+
+    }
+
+    /* Eerstvolgende 3 sessies bovenaan (kopie van de eerste kaarten) */
+    function renderNextSessionsStrip(source) {
+
+        const strip = document.getElementById("nextSessions");
+        const list = document.getElementById("nextSessionsList");
+
+        if (!strip || !list) return;
+
+        const cards = Array.from(source.querySelectorAll(".session-card")).slice(0, 3);
+        const navLink = document.getElementById("navPlanningLink");
+
+        if (!cards.length) {
+            strip.hidden = true;
+            if (navLink) navLink.setAttribute("href", "#planning");
+            return;
+        }
+
+        if (navLink) navLink.setAttribute("href", "#nextSessions");
+
+        list.innerHTML = "";
+        cards.forEach(card => list.appendChild(card.cloneNode(true)));
+        strip.hidden = false;
     }
 
 

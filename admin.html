@@ -1459,6 +1459,15 @@
         .kw-result-group { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 8px 12px 2px; }
         .tab-panel[hidden] { display: none !important; }
 
+        /* Kalender leesbaar in donkere modus */
+        :root.dark #calendar { background: var(--card); color: var(--text); }
+        :root.dark .fc .fc-toolbar-title { color: var(--text); }
+        :root.dark .fc-theme-standard td, :root.dark .fc-theme-standard th,
+        :root.dark .fc-theme-standard .fc-scrollgrid, :root.dark .fc .fc-list { border-color: var(--border); }
+        :root.dark .fc .fc-list-day-cushion, :root.dark .fc .fc-col-header-cell { background: rgba(255,255,255,.06); }
+        :root.dark .fc .fc-list-event:hover td { background: rgba(255,255,255,.06); }
+        :root.dark .fc a { color: var(--text); }
+
         .kw-today-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
         .kw-muted { color: var(--muted); font-size: .85rem; }
         .kw-progress { height: 12px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
@@ -1514,7 +1523,13 @@
             input, select, textarea { font-size: 16px !important; }
             .bulk-row { grid-template-columns: 1fr; }
             .dashboard-card-header { flex-wrap: wrap; gap: 10px; }
-            table { display: block; overflow-x: auto; max-width: 100%; }
+            table:not(.fc table) { display: block; overflow-x: auto; max-width: 100%; }
+            /* Kalender op gsm: geen 900px-breedte, compacte knoppen */
+            #calendar { min-width: 0; padding: 8px; border-radius: 18px; }
+            .fc .fc-toolbar { flex-wrap: wrap; gap: 8px; justify-content: center; }
+            .fc .fc-toolbar-title { font-size: 1.1rem !important; text-align: center; }
+            .fc .fc-button { padding: 6px 10px !important; min-height: 40px; }
+            .fc .fc-list-event { cursor: pointer; }
             .modal-box { width: 100% !important; max-width: 100% !important; min-height: 100vh; max-height: 100vh !important;
                 border-radius: 0 !important; margin: 0 !important; box-sizing: border-box; overflow-y: auto; }
             .modal { padding: 0 !important; align-items: stretch !important; }
@@ -1829,6 +1844,21 @@
 
     <!-- ===== TAB: themas ===== -->
     <div class="tab-panel" id="tab-themas" role="tabpanel" hidden>
+
+    <!-- LEGENDE -->
+    <div class="legend">
+        <span><i class="dot booking"></i> Inschrijving</span>
+        <span><i class="dot theme"></i> Thema</span>
+        <span><i class="dot blocked"></i> Geblokkeerde datum</span>
+        <span><i class="dot paid"></i> Betaald</span>
+        <span><i class="dot pending"></i> Nog te betalen</span>
+    </div>
+
+    <!-- KALENDER -->
+    <div class="calendar-wrapper">
+        <div id="calendar"></div>
+    </div>
+
     <!-- THEMA'S / BLOKKEREN -->
     <section class="admin-card">
         <h2>🎨 Thema's & geblokkeerde data</h2>
@@ -1903,20 +1933,6 @@
         <datalist id="themeSuggestions"></datalist>
         <div id="bulkThemeList" class="bulk-theme-list"></div>
     </section>
-
-    <!-- LEGENDE -->
-    <div class="legend">
-        <span><i class="dot booking"></i> Inschrijving</span>
-        <span><i class="dot theme"></i> Thema</span>
-        <span><i class="dot blocked"></i> Geblokkeerde datum</span>
-        <span><i class="dot paid"></i> Betaald</span>
-        <span><i class="dot pending"></i> Nog te betalen</span>
-    </div>
-
-    <!-- KALENDER -->
-    <div class="calendar-wrapper">
-        <div id="calendar"></div>
-    </div>
     </div>
 
 
@@ -4135,6 +4151,9 @@
             });
         });
 
+        const isPhone =
+            window.matchMedia("(max-width: 760px)").matches;
+
         calendar =
             new FullCalendar.Calendar(
                 calendarEl,
@@ -4143,8 +4162,9 @@
                     locale:
                         "nl",
 
+                    /* Op gsm: overzichtelijke lijst per maand */
                     initialView:
-                        "dayGridMonth",
+                        isPhone ? "listMonth" : "dayGridMonth",
 
                     height:
                         "auto",
@@ -4161,7 +4181,13 @@
                     firstDay:
                         1,
 
-                    headerToolbar: {
+                    headerToolbar: isPhone
+                        ? {
+                            left: "prev,next",
+                            center: "title",
+                            right: "listMonth,dayGridMonth"
+                        }
+                        : {
 
                         left:
                             "prev,next today",
@@ -4170,8 +4196,11 @@
                             "title",
 
                         right:
-                            "dayGridMonth,timeGridWeek,timeGridDay"
+                            "dayGridMonth,timeGridWeek,timeGridDay,listMonth"
                     },
+
+                    noEventsContent:
+                        "Niets gepland deze maand",
 
                     buttonText: {
 
@@ -4185,7 +4214,10 @@
                             "Week",
 
                         day:
-                            "Dag"
+                            "Dag",
+
+                        list:
+                            "Lijst"
                     },
 
                     events,
