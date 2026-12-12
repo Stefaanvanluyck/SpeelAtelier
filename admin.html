@@ -1423,6 +1423,104 @@
             font-size: .85rem;
         }
 
+        /* =====================================================
+           TABS, ZOEKEN, VANDAAG, BULK-THEMA'S, MAILINGLIJST
+           ===================================================== */
+        .kw-tabbar {
+            position: sticky; top: var(--topbar-h, 0px); z-index: 990;
+            display: flex; gap: 10px; align-items: center;
+            padding: 8px 24px; background: var(--card);
+            backdrop-filter: blur(18px); border-bottom: 1px solid var(--border);
+            box-shadow: 0 5px 18px rgba(0,0,0,.04);
+        }
+        :root.dark .kw-tabbar { background: rgba(16,20,28,.92); }
+        .kw-tabs { display: flex; gap: 6px; overflow-x: auto; flex: 1 1 auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+        .kw-tab {
+            flex: 0 0 auto; border: 1px solid var(--border); background: transparent; color: var(--text);
+            border-radius: 999px; padding: 9px 15px; min-height: 42px; font-weight: 700; white-space: nowrap;
+        }
+        .kw-tab:hover { background: var(--accent-light); }
+        .kw-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .kw-search { position: relative; flex: 0 1 320px; min-width: 200px; }
+        .kw-search input {
+            width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 999px;
+            border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none;
+        }
+        .kw-search input:focus { border-color: var(--accent); }
+        .kw-search-results {
+            position: absolute; right: 0; top: calc(100% + 6px); width: min(440px, 92vw); max-height: 60vh; overflow-y: auto;
+            background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 16px;
+            box-shadow: var(--shadow); z-index: 1001; padding: 6px;
+        }
+        .kw-result { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--text);
+            padding: 10px 12px; border-radius: 10px; min-height: 44px; }
+        .kw-result:hover, .kw-result.sel { background: var(--accent-light); }
+        .kw-result small { display: block; color: var(--muted); }
+        .kw-result-group { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 8px 12px 2px; }
+        .tab-panel[hidden] { display: none !important; }
+
+        .kw-today-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
+        .kw-muted { color: var(--muted); font-size: .85rem; }
+        .kw-progress { height: 12px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+        .kw-progress > span { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+        .kw-progress.full > span { background: var(--red); }
+        .kw-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .kw-pill { padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: var(--blue-light); color: var(--blue); }
+        .kw-pill.warn { background: var(--orange-light); color: var(--orange); }
+        .kw-pill.ok { background: var(--green-light); color: var(--green); }
+        .kw-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .72rem; font-weight: 800; }
+        .kw-badge.paid { background: var(--green-light); color: var(--green); }
+        .kw-badge.open { background: var(--orange-light); color: var(--orange); }
+        .kw-badge.pass { background: var(--blue-light); color: var(--blue); }
+        .kw-badge.cancel { background: var(--red-light); color: var(--red); }
+        .kw-family { border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+        .kw-family-main { flex: 1 1 220px; min-width: 0; }
+        .kw-family-main b { cursor: pointer; }
+        .kw-kids { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+        .kw-kids li { background: var(--accent-light); border-radius: 10px; padding: 4px 10px; font-size: .85rem; display: flex; align-items: center; gap: 6px; }
+        .kw-kids input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--green); }
+        .kw-btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .kw-icon-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 12px;
+            border: 1px solid var(--border); background: transparent; color: var(--text); text-decoration: none; font-size: 1.1rem; }
+        .kw-sat { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+        .kw-sat:last-child { border-bottom: 0; }
+        .kw-full { width: 100%; box-sizing: border-box; margin: 8px 0 12px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+
+        .bulk-theme-list { display: grid; gap: 8px; margin-top: 12px; }
+        .bulk-row { display: grid; grid-template-columns: 150px 1fr 1.4fr; gap: 8px; align-items: center; padding: 8px; border-radius: 14px; border: 1px solid var(--border); }
+        .bulk-row.changed { border-color: var(--accent); background: var(--accent-light); }
+        .bulk-row.blocked { opacity: .6; }
+        .bulk-row input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); min-width: 0; }
+        .bulk-date b { display: block; }
+
+        .kw-table-wrap { overflow-x: auto; }
+        .kw-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+        .kw-table th, .kw-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+        .kw-table th { color: var(--muted); font-size: .75rem; text-transform: uppercase; }
+
+        @media (max-width: 900px) {
+            .kw-today-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 760px) {
+            .topbar { position: static; flex-wrap: wrap; }
+            .topbar-actions { overflow-x: auto; flex-wrap: nowrap; width: 100%; padding-bottom: 4px; }
+            .topbar-actions .btn { flex: 0 0 auto; }
+            .kw-tabbar { top: 0 !important; flex-wrap: wrap; padding: 8px 10px; }
+            .kw-tabs { width: 100%; flex-basis: 100%; }
+            .kw-search { flex: 1 1 100%; }
+            .page { padding: 12px; }
+            .admin-card, .dashboard-card, .status-card { border-radius: 18px; padding: 14px; }
+            .btn, .kw-tab { min-height: 44px; }
+            input, select, textarea { font-size: 16px !important; }
+            .bulk-row { grid-template-columns: 1fr; }
+            .dashboard-card-header { flex-wrap: wrap; gap: 10px; }
+            table { display: block; overflow-x: auto; max-width: 100%; }
+            .modal-box { width: 100% !important; max-width: 100% !important; min-height: 100vh; max-height: 100vh !important;
+                border-radius: 0 !important; margin: 0 !important; box-sizing: border-box; overflow-y: auto; }
+            .modal { padding: 0 !important; align-items: stretch !important; }
+            .kw-search-results { left: 0; right: 0; width: auto; }
+        }
+
     </style>
 
 
@@ -1472,9 +1570,34 @@
 
 </header>
 
+<!-- TABBALK + ZOEKEN -->
+<nav class="kw-tabbar" id="kwTabbar" aria-label="Onderdelen">
+    <div class="kw-tabs" role="tablist">
+        <button type="button" class="kw-tab" data-tab="vandaag" role="tab">🏠 Vandaag</button>
+        <button type="button" class="kw-tab" data-tab="inschrijvingen" role="tab">📋 Inschrijvingen</button>
+        <button type="button" class="kw-tab" data-tab="themas" role="tab">🎨 Thema's &amp; kalender</button>
+        <button type="button" class="kw-tab" data-tab="dashboard" role="tab">📊 Dashboard</button>
+        <button type="button" class="kw-tab" data-tab="mailinglijst" role="tab">💌 Mailinglijst</button>
+        <button type="button" class="kw-tab" data-tab="overig" role="tab">⚙️ Overig</button>
+    </div>
+    <div class="kw-search">
+        <input type="search" id="globalSearch" autocomplete="off"
+               placeholder="🔍 Zoek kind, ouder, e-mail, thema... ( / )"
+               aria-label="Zoeken">
+        <div class="kw-search-results" id="globalSearchResults" hidden></div>
+    </div>
+</nav>
+
 <main class="page">
 
+    <!-- ===== TAB: vandaag ===== -->
+    <div class="tab-panel" id="tab-vandaag" role="tabpanel" hidden>
+    <div id="todayRoot"><div class="admin-card">⏳ Gegevens laden...</div></div>
+    </div>
 
+
+    <!-- ===== TAB: inschrijvingen ===== -->
+    <div class="tab-panel" id="tab-inschrijvingen" role="tabpanel" hidden>
     <!-- INSCHRIJVINGEN AAN/UIT -->
     <section class="status-card">
         <div class="status-header">
@@ -1534,161 +1657,178 @@
 
     </section>
 
-    <!-- BEURTENKAARTEN -->
-    <section class="admin-card">
+    <section class="bookings-section">
+        <!-- ALLE INSCHRIJVINGEN / ZOEKEN -->
+        <div class="dashboard-card">
 
-        <div class="dashboard-card-header">
+            <div class="dashboard-card-header">
 
-            <div>
-                <h3 style="margin-bottom:3px;">
-                    🎟️ Beurtenkaarten
-                </h3>
+                <div>
+                    <h3 style="margin-bottom:3px;">
+                        👶 Inschrijvingen
+                    </h3>
 
-                <div
-                        style="color:#6b7280;font-size:.78rem;">
-                    5- en 10-beurtenkaarten per gezin (gekoppeld aan e-mail)
+                    <div
+                            style="color:#6b7280;font-size:.78rem;">
+                        Open betalingen krijgen hier herinneringsknoppen
+                    </div>
                 </div>
-            </div>
 
-            <button
-                    class="btn btn-primary"
-                    onclick="openBeurtenkaartEditor()"
-                    title="Nieuwe beurtenkaart aanmaken">
-                ➕ Nieuwe kaart
-            </button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
 
-        </div>
+                    <button
+                            class="btn btn-primary"
+                            onclick="openNewAppointment()"
+                            title="Nieuw gezin inschrijven, ook op al gepasseerde datums">
+                        ➕ Nieuwe inschrijving
+                    </button>
 
-        <div
-                id="beurtenkaartCount"
-                class="result-count">
-            0 beurtenkaarten
-        </div>
+                    <button
+                            class="btn btn-gray"
+                            id="bookingViewToggle"
+                            onclick="toggleBookingView()">
+                        Alles tonen
+                    </button>
 
-        <details class="admin-collapse">
-            <summary>
-                🎟️ Beurtenkaarten tonen
-            </summary>
-            <div
-                    id="beurtenkaartList"
-                    class="booking-list">
-            </div>
-        </details>
-
-    </section>
-
-    <!-- GEEN FOTO-TOESTEMMING -->
-    <section class="admin-card">
-
-        <div class="dashboard-card-header">
-
-            <div>
-                <h3 style="margin-bottom:3px;">
-                    🚫 Geen foto-toestemming
-                </h3>
-
-                <div
-                        style="color:#6b7280;font-size:.78rem;">
-                    Kinderen waarvoor geen foto-toestemming werd gegeven
                 </div>
+
             </div>
 
-        </div>
+            <div class="booking-tools">
 
-        <div
-                id="noPhotoConsentCount"
-                class="result-count">
-            0 kinderen
-        </div>
-
-        <details class="admin-collapse">
-            <summary>
-                🚫 Kinderen zonder foto-toestemming
-            </summary>
-            <div
-                    id="noPhotoConsentList"
-                    class="booking-list">
-            </div>
-        </details>
-
-    </section>
-
-    <!-- GETUIGENISSEN -->
-    <section class="admin-card">
-
-        <div class="dashboard-card-header">
-
-            <div>
-                <h3 style="margin-bottom:3px;">
-                    ⭐ Getuigenissen
-                </h3>
-
-                <div
-                        style="color:#6b7280;font-size:.78rem;">
-                    Reacties van gezinnen
-                </div>
-            </div>
-
-            <button
-                    class="btn btn-primary"
-                    onclick="openTestimonialEditor()">
-                ➕ Nieuwe getuigenis
-            </button>
-
-        </div>
-
-        <div
-                id="testimonialList"
-                class="booking-list">
-        </div>
-
-    </section>
-
-    <!-- GALERIJ -->
-    <section class="admin-card">
-
-        <div class="dashboard-card-header">
-
-            <div>
-                <h3 style="margin-bottom:3px;">
-                    🖼️ Galerij
-                </h3>
-
-                <div
-                        style="color:#6b7280;font-size:.78rem;">
-                    Foto's die op de website in de galerij verschijnen.
-                    Gepubliceerde foto's zijn meteen online zichtbaar.
-                </div>
-            </div>
-
-            <label
-                    class="btn btn-primary"
-                    style="cursor:pointer;">
-                ⬆️ Foto's uploaden
                 <input
-                        type="file"
-                        id="galleryUpload"
-                        multiple
-                        accept="image/*"
-                        style="display:none;"
-                        onchange="uploadGallery(this)">
-            </label>
+                        type="search"
+                        id="bookingSearch"
+                        class="search-input"
+                        placeholder="Zoeken op naam, e-mail of kind..."
+                        oninput="renderBookingList()">
+
+                <select
+                        id="paymentFilter"
+                        class="filter-select"
+                        onchange="renderBookingList()">
+
+                    <option value="all">
+                        Alle betaalstatussen
+                    </option>
+
+                    <option value="pending">
+                        ⏳ Nog te betalen
+                    </option>
+
+                    <option value="paid">
+                        ✅ Betaald
+                    </option>
+
+                    <option value="cancelled">
+                        ❌ Geannuleerd
+                    </option>
+
+                    <option value="failed">
+                        ❌ Mislukt
+                    </option>
+
+                    <option value="expired">
+                        ⌛ Verlopen
+                    </option>
+
+                </select>
+
+                <select
+                        id="bookingDateFilter"
+                        class="filter-select"
+                        onchange="renderBookingList()">
+
+                    <option value="all">
+                        Alle datums
+                    </option>
+
+                    <option value="upcoming">
+                        📅 Komend
+                    </option>
+
+                    <option value="past">
+                        🕘 Verleden
+                    </option>
+
+                    <option value="thisMonth">
+                        📆 Deze maand
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div
+                    id="bookingResultCount"
+                    class="result-count">
+                0 inschrijvingen
+            </div>
+
+            <div
+                    id="batchBar"
+                    class="batch-bar"
+                    style="display:none;">
+
+                <label class="batch-selectall">
+                    <input
+                            type="checkbox"
+                            id="selectAllBookings"
+                            onchange="toggleSelectAllBookings()">
+                    Selecteer alles
+                </label>
+
+                <div class="batch-actions">
+
+                    <span
+                            id="batchSelectedCount"
+                            style="align-self:center;font-size:.8rem;color:var(--muted);">
+                        0 geselecteerd
+                    </span>
+
+                    <button
+                            class="btn btn-red"
+                            onclick="batchCancel()"
+                            title="Geselecteerde inschrijvingen annuleren">
+                        ❌ Annuleren
+                    </button>
+
+                    <button
+                            class="btn btn-blue"
+                            onclick="openBatchMove()"
+                            title="Verplaatsen naar een andere datum">
+                        📅 Verplaatsen
+                    </button>
+
+                    <button
+                            class="btn btn-red"
+                            onclick="batchDelete()"
+                            title="Geselecteerde inschrijvingen definitief verwijderen">
+                        🗑️ Verwijderen
+                    </button>
+
+                    <button
+                            class="btn btn-gray"
+                            onclick="clearBatchSelection()">
+                        Annuleren selectie
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div
+                    id="bookingList"
+                    class="booking-list">
+            </div>
 
         </div>
-
-        <div
-                id="galleryUploadStatus"
-                class="result-count"
-                style="display:none;">
-        </div>
-
-<div
-        id="galleryList"
-        class="gallery-admin-list">
-</div>
-
     </section>
+    </div>
 
+
+    <!-- ===== TAB: themas ===== -->
+    <div class="tab-panel" id="tab-themas" role="tabpanel" hidden>
     <!-- THEMA'S / BLOKKEREN -->
     <section class="admin-card">
         <h2>🎨 Thema's & geblokkeerde data</h2>
@@ -1704,6 +1844,12 @@
             <button class="btn btn-primary" onclick="saveTheme()">
                 🎨 Thema opslaan
             </button>
+        </div>
+
+        <div style="margin:8px 0;">
+            <label for="newThemeDescription">Uitleg over het thema (optioneel, verschijnt als bezoekers over het thema hoveren)</label>
+            <textarea id="newThemeDescription" rows="2" maxlength="1000" style="width:100%;"
+                      placeholder="bv. We ontdekken dinosaurussen met zand, klei en fossielen zoeken..."></textarea>
         </div>
 
         <details class="special-session-fields" id="newSpecialDetails">
@@ -1745,6 +1891,19 @@
         </div>
     </section>
 
+    <!-- BULK THEMA-PLANNING -->
+    <section class="admin-card" id="bulkThemeCard">
+        <div class="dashboard-card-header">
+            <div>
+                <h2 style="margin:0 0 3px;">📅 Meerdere zaterdagen plannen</h2>
+                <div style="color:var(--muted);font-size:.8rem;">Vul voor de komende zaterdagen een thema in. Je kan eerder gebruikte thema's kiezen uit de lijst. Speciale instellingen (prijs, uren...) blijven behouden.</div>
+            </div>
+            <button class="btn btn-primary" id="bulkThemeSaveBtn" onclick="saveBulkThemes()">💾 Opslaan</button>
+        </div>
+        <datalist id="themeSuggestions"></datalist>
+        <div id="bulkThemeList" class="bulk-theme-list"></div>
+    </section>
+
     <!-- LEGENDE -->
     <div class="legend">
         <span><i class="dot booking"></i> Inschrijving</span>
@@ -1758,7 +1917,11 @@
     <div class="calendar-wrapper">
         <div id="calendar"></div>
     </div>
+    </div>
 
+
+    <!-- ===== TAB: dashboard ===== -->
+    <div class="tab-panel" id="tab-dashboard" role="tabpanel" hidden>
     <!-- DASHBOARD -->
     <section id="dashboard">
 
@@ -1990,173 +2153,187 @@
 
         </div>
 
-        <!-- ALLE INSCHRIJVINGEN / ZOEKEN -->
-        <div class="dashboard-card">
+    </section>
+    </div>
 
-            <div class="dashboard-card-header">
 
-                <div>
-                    <h3 style="margin-bottom:3px;">
-                        👶 Inschrijvingen
-                    </h3>
+    <!-- ===== TAB: mailinglijst ===== -->
+    <div class="tab-panel" id="tab-mailinglijst" role="tabpanel" hidden>
+    <section class="admin-card" id="newsletterCard">
+        <div class="dashboard-card-header">
+            <div>
+                <h2 style="margin:0 0 3px;">💌 Mailinglijst</h2>
+                <div id="newsletterCount" style="color:var(--muted);font-size:.8rem;">Laden...</div>
+            </div>
+            <div class="kw-btn-row">
+                <button class="btn btn-primary" onclick="copyNewsletterEmails()">📋 Kopieer alle e-mails</button>
+                <button class="btn btn-green" onclick="exportNewsletterCSV()">📥 CSV</button>
+                <button class="btn btn-gray" onclick="loadNewsletter(true)">🔄</button>
+            </div>
+        </div>
+        <input type="search" id="newsletterSearch" class="search-input kw-full" placeholder="Zoek op naam of e-mail..." oninput="renderNewsletter()">
+        <div id="newsletterList" class="kw-table-wrap"></div>
+    </section>
+    </div>
 
-                    <div
-                            style="color:#6b7280;font-size:.78rem;">
-                        Open betalingen krijgen hier herinneringsknoppen
-                    </div>
+
+    <!-- ===== TAB: overig ===== -->
+    <div class="tab-panel" id="tab-overig" role="tabpanel" hidden>
+    <!-- BEURTENKAARTEN -->
+    <section class="admin-card">
+
+        <div class="dashboard-card-header">
+
+            <div>
+                <h3 style="margin-bottom:3px;">
+                    🎟️ Beurtenkaarten
+                </h3>
+
+                <div
+                        style="color:#6b7280;font-size:.78rem;">
+                    5- en 10-beurtenkaarten per gezin (gekoppeld aan e-mail)
                 </div>
-
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-
-                    <button
-                            class="btn btn-primary"
-                            onclick="openNewAppointment()"
-                            title="Nieuw gezin inschrijven, ook op al gepasseerde datums">
-                        ➕ Nieuwe inschrijving
-                    </button>
-
-                    <button
-                            class="btn btn-gray"
-                            id="bookingViewToggle"
-                            onclick="toggleBookingView()">
-                        Alles tonen
-                    </button>
-
-                </div>
-
             </div>
 
-            <div class="booking-tools">
+            <button
+                    class="btn btn-primary"
+                    onclick="openBeurtenkaartEditor()"
+                    title="Nieuwe beurtenkaart aanmaken">
+                ➕ Nieuwe kaart
+            </button>
 
-                <input
-                        type="search"
-                        id="bookingSearch"
-                        class="search-input"
-                        placeholder="Zoeken op naam, e-mail of kind..."
-                        oninput="renderBookingList()">
+        </div>
 
-                <select
-                        id="paymentFilter"
-                        class="filter-select"
-                        onchange="renderBookingList()">
+        <div
+                id="beurtenkaartCount"
+                class="result-count">
+            0 beurtenkaarten
+        </div>
 
-                    <option value="all">
-                        Alle betaalstatussen
-                    </option>
-
-                    <option value="pending">
-                        ⏳ Nog te betalen
-                    </option>
-
-                    <option value="paid">
-                        ✅ Betaald
-                    </option>
-
-                    <option value="cancelled">
-                        ❌ Geannuleerd
-                    </option>
-
-                    <option value="failed">
-                        ❌ Mislukt
-                    </option>
-
-                    <option value="expired">
-                        ⌛ Verlopen
-                    </option>
-
-                </select>
-
-                <select
-                        id="bookingDateFilter"
-                        class="filter-select"
-                        onchange="renderBookingList()">
-
-                    <option value="all">
-                        Alle datums
-                    </option>
-
-                    <option value="upcoming">
-                        📅 Komend
-                    </option>
-
-                    <option value="past">
-                        🕘 Verleden
-                    </option>
-
-                    <option value="thisMonth">
-                        📆 Deze maand
-                    </option>
-
-                </select>
-
-            </div>
-
+        <details class="admin-collapse">
+            <summary>
+                🎟️ Beurtenkaarten tonen
+            </summary>
             <div
-                    id="bookingResultCount"
-                    class="result-count">
-                0 inschrijvingen
-            </div>
-
-            <div
-                    id="batchBar"
-                    class="batch-bar"
-                    style="display:none;">
-
-                <label class="batch-selectall">
-                    <input
-                            type="checkbox"
-                            id="selectAllBookings"
-                            onchange="toggleSelectAllBookings()">
-                    Selecteer alles
-                </label>
-
-                <div class="batch-actions">
-
-                    <span
-                            id="batchSelectedCount"
-                            style="align-self:center;font-size:.8rem;color:var(--muted);">
-                        0 geselecteerd
-                    </span>
-
-                    <button
-                            class="btn btn-red"
-                            onclick="batchCancel()"
-                            title="Geselecteerde inschrijvingen annuleren">
-                        ❌ Annuleren
-                    </button>
-
-                    <button
-                            class="btn btn-blue"
-                            onclick="openBatchMove()"
-                            title="Verplaatsen naar een andere datum">
-                        📅 Verplaatsen
-                    </button>
-
-                    <button
-                            class="btn btn-red"
-                            onclick="batchDelete()"
-                            title="Geselecteerde inschrijvingen definitief verwijderen">
-                        🗑️ Verwijderen
-                    </button>
-
-                    <button
-                            class="btn btn-gray"
-                            onclick="clearBatchSelection()">
-                        Annuleren selectie
-                    </button>
-
-                </div>
-
-            </div>
-
-            <div
-                    id="bookingList"
+                    id="beurtenkaartList"
                     class="booking-list">
+            </div>
+        </details>
+
+    </section>
+
+    <!-- GEEN FOTO-TOESTEMMING -->
+    <section class="admin-card">
+
+        <div class="dashboard-card-header">
+
+            <div>
+                <h3 style="margin-bottom:3px;">
+                    🚫 Geen foto-toestemming
+                </h3>
+
+                <div
+                        style="color:#6b7280;font-size:.78rem;">
+                    Kinderen waarvoor geen foto-toestemming werd gegeven
+                </div>
             </div>
 
         </div>
 
+        <div
+                id="noPhotoConsentCount"
+                class="result-count">
+            0 kinderen
+        </div>
+
+        <details class="admin-collapse">
+            <summary>
+                🚫 Kinderen zonder foto-toestemming
+            </summary>
+            <div
+                    id="noPhotoConsentList"
+                    class="booking-list">
+            </div>
+        </details>
+
     </section>
+
+    <!-- GETUIGENISSEN -->
+    <section class="admin-card">
+
+        <div class="dashboard-card-header">
+
+            <div>
+                <h3 style="margin-bottom:3px;">
+                    ⭐ Getuigenissen
+                </h3>
+
+                <div
+                        style="color:#6b7280;font-size:.78rem;">
+                    Reacties van gezinnen
+                </div>
+            </div>
+
+            <button
+                    class="btn btn-primary"
+                    onclick="openTestimonialEditor()">
+                ➕ Nieuwe getuigenis
+            </button>
+
+        </div>
+
+        <div
+                id="testimonialList"
+                class="booking-list">
+        </div>
+
+    </section>
+
+    <!-- GALERIJ -->
+    <section class="admin-card">
+
+        <div class="dashboard-card-header">
+
+            <div>
+                <h3 style="margin-bottom:3px;">
+                    🖼️ Galerij
+                </h3>
+
+                <div
+                        style="color:#6b7280;font-size:.78rem;">
+                    Foto's die op de website in de galerij verschijnen.
+                    Gepubliceerde foto's zijn meteen online zichtbaar.
+                </div>
+            </div>
+
+            <label
+                    class="btn btn-primary"
+                    style="cursor:pointer;">
+                ⬆️ Foto's uploaden
+                <input
+                        type="file"
+                        id="galleryUpload"
+                        multiple
+                        accept="image/*"
+                        style="display:none;"
+                        onchange="uploadGallery(this)">
+            </label>
+
+        </div>
+
+        <div
+                id="galleryUploadStatus"
+                class="result-count"
+                style="display:none;">
+        </div>
+
+<div
+        id="galleryList"
+        class="gallery-admin-list">
+</div>
+
+    </section>
+    </div>
 
 
 </main>
@@ -2640,6 +2817,17 @@
                 </div>
 
                 <div class="form-field full">
+                    <label for="editThemeDescription">
+                        Uitleg over het thema (tooltip op de website)
+                    </label>
+
+                    <textarea
+                            id="editThemeDescription"
+                            rows="3"
+                            maxlength="1000"></textarea>
+                </div>
+
+                <div class="form-field full">
                     <label for="editThemeDate">
                         Datum
                     </label>
@@ -2953,7 +3141,8 @@
             end_time: val("SpecialEnd") || null,
             visual_theme: val("SpecialVisual") || null,
             allow_pass: document.getElementById(prefix + "SpecialAllowPass")?.checked !== false,
-            announcement: val("SpecialAnnouncement") || null
+            announcement: val("SpecialAnnouncement") || null,
+            description: val("ThemeDescription") || null
         };
     }
 
@@ -2970,6 +3159,7 @@
         set("SpecialEnd", row?.end_time ? String(row.end_time).slice(0, 5) : "");
         set("SpecialVisual", row?.visual_theme || "");
         set("SpecialAnnouncement", row?.announcement || "");
+        set("ThemeDescription", row?.description || "");
 
         const pass = document.getElementById(prefix + "SpecialAllowPass");
         if (pass) pass.checked = row ? row.allow_pass !== false : true;
@@ -3566,6 +3756,8 @@
             renderGallery();
 
             renderBeurtenkaarten();
+
+            try { kwAfterLoad(); } catch (e) { console.error("Vandaag/planning:", e); }
 
         } catch (error) {
 
@@ -11666,6 +11858,537 @@ ${item.published
             ]);
         }
     );
+
+    /* =========================================================
+       TABS · ZOEKEN · VANDAAG · BULK-THEMA'S · MAILINGLIJST
+    ========================================================= */
+
+    const KW_TABS = ["vandaag", "inschrijvingen", "themas", "dashboard", "mailinglijst", "overig"];
+    let kwCurrentTab = null;
+
+    function kwISO(d) {
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function kwTodayISO() { return kwISO(new Date()); }
+    function kwDay(v) { return String(v || "").slice(0, 10); }
+    function kwIsBlocked(iso) { return (blockedDates || []).find(b => kwDay(b.date) === iso) || null; }
+    function kwNextSaturdays(n) {
+        const d = new Date(); d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7));
+        const out = [];
+        for (let i = 0; i < n; i++) { out.push(kwISO(d)); d.setDate(d.getDate() + 7); }
+        return out;
+    }
+    function kwLongDate(iso) {
+        return new Date(iso + "T12:00:00").toLocaleDateString("nl-BE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+    function kwShortDate(iso) {
+        return new Date(iso + "T12:00:00").toLocaleDateString("nl-BE", { weekday: "short", day: "numeric", month: "short" });
+    }
+
+    async function kwCopy(text, okMsg) {
+        if (!text) { showToast("Niets om te kopiëren.", true); return; }
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch (e) {
+            const ta = document.createElement("textarea");
+            ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); } catch (e2) { /* ignore */ }
+            ta.remove();
+        }
+        showToast(okMsg || "📋 Gekopieerd.");
+    }
+
+    /* ---------- Tabs ---------- */
+
+    function showTab(name, opts = {}) {
+        if (!KW_TABS.includes(name)) name = "vandaag";
+        kwCurrentTab = name;
+        KW_TABS.forEach(t => {
+            const p = document.getElementById("tab-" + t);
+            if (p) p.hidden = t !== name;
+        });
+        document.querySelectorAll(".kw-tab").forEach(b => {
+            const on = b.dataset.tab === name;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+            if (on && b.scrollIntoView && opts.scrollTab !== false) {
+                try { b.parentElement.scrollLeft = b.offsetLeft - 20; } catch (e) { /* ignore */ }
+            }
+        });
+        try { localStorage.setItem("adminTab", name); } catch (e) { /* ignore */ }
+        if (opts.hash !== false && location.hash !== "#" + name) {
+            history.replaceState(null, "", "#" + name);
+        }
+        requestAnimationFrame(() => {
+            if (name === "themas" && calendar && typeof calendar.updateSize === "function") calendar.updateSize();
+            if (name === "dashboard") {
+                [monthlyChart, paymentStatusChart].forEach(c => { try { c && c.resize && c.resize(); } catch (e) { /* ignore */ } });
+            }
+        });
+        if (name === "mailinglijst") loadNewsletter(false);
+        if (opts.top) window.scrollTo({ top: 0 });
+    }
+
+    /* Bestaande code die naar een element scrollt (bv. #bookingList)
+       opent eerst automatisch het juiste tabblad. */
+    (function () {
+        const orig = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function (...args) {
+            const panel = this.closest && this.closest(".tab-panel");
+            if (panel && panel.hidden) showTab(panel.id.replace("tab-", ""), { hash: true });
+            return orig.apply(this, args);
+        };
+    })();
+
+    function kwUpdateTopbarHeight() {
+        const h = document.querySelector(".topbar")?.offsetHeight || 0;
+        document.documentElement.style.setProperty("--topbar-h", h + "px");
+    }
+
+    function kwInitTabs() {
+        document.querySelectorAll(".kw-tab").forEach(b =>
+            b.addEventListener("click", () => showTab(b.dataset.tab, { top: true })));
+        const fromHash = location.hash.replace("#", "");
+        let stored = null;
+        try { stored = localStorage.getItem("adminTab"); } catch (e) { /* ignore */ }
+        showTab(KW_TABS.includes(fromHash) ? fromHash : (KW_TABS.includes(stored) ? stored : "vandaag"));
+        window.addEventListener("hashchange", () => {
+            const h = location.hash.replace("#", "");
+            if (KW_TABS.includes(h) && h !== kwCurrentTab) showTab(h, { top: true });
+        });
+        kwUpdateTopbarHeight();
+        window.addEventListener("resize", kwUpdateTopbarHeight);
+    }
+
+    /* ---------- Globaal zoeken ---------- */
+
+    let kwSearchItems = [];
+    let kwSearchSel = -1;
+
+    function kwSearch(q) {
+        const box = document.getElementById("globalSearchResults");
+        q = String(q || "").trim().toLowerCase();
+        kwSearchItems = []; kwSearchSel = -1;
+        if (q.length < 2) { box.hidden = true; box.innerHTML = ""; return; }
+
+        const today = kwTodayISO();
+        const appts = (allData || []).filter(a => {
+            const hay = [a.name, a.parent_name, a.email, a.phone, a.telephone, a.appointment_date,
+                getThemeForDate(a.appointment_date), ...getChildrenNames(a)].join(" ").toLowerCase();
+            return hay.includes(q);
+        }).sort((a, b) => {
+            const da = kwDay(a.appointment_date), db = kwDay(b.appointment_date);
+            const fa = da >= today, fb = db >= today;
+            if (fa !== fb) return fa ? -1 : 1;
+            return fa ? da.localeCompare(db) : db.localeCompare(da);
+        }).slice(0, 8);
+
+        const ths = (themes || []).filter(t =>
+            [t.theme, t.date, t.description].join(" ").toLowerCase().includes(q)
+        ).sort((a, b) => kwDay(b.date).localeCompare(kwDay(a.date))).slice(0, 6);
+
+        let html = "";
+        if (appts.length) {
+            html += `<div class="kw-result-group">Inschrijvingen</div>`;
+            appts.forEach(a => {
+                const i = kwSearchItems.push({ kind: "appointment", item: a }) - 1;
+                const kids = getChildrenNames(a).join(", ");
+                html += `<button type="button" class="kw-result" data-i="${i}">
+                    👤 ${escapeHtml(a.name || "Onbekend")}${kids ? " · 👶 " + escapeHtml(kids) : ""}
+                    <small>📅 ${escapeHtml(a.appointment_date ? kwShortDate(kwDay(a.appointment_date)) : "")}
+                    ${a.email ? " · ✉️ " + escapeHtml(a.email) : ""}${isCancelledBooking(a) ? " · ❌ geannuleerd" : ""}</small>
+                </button>`;
+            });
+        }
+        if (ths.length) {
+            html += `<div class="kw-result-group">Thema's</div>`;
+            ths.forEach(t => {
+                const i = kwSearchItems.push({ kind: "theme", item: t }) - 1;
+                html += `<button type="button" class="kw-result" data-i="${i}">
+                    🎨 ${escapeHtml(t.theme || "")}<small>📅 ${escapeHtml(kwShortDate(kwDay(t.date)))}</small>
+                </button>`;
+            });
+        }
+        if (!html) html = `<div class="kw-muted" style="padding:12px;">Niets gevonden voor “${escapeHtml(q)}”.</div>`;
+        box.innerHTML = html;
+        box.hidden = false;
+    }
+
+    function kwOpenSearchResult(i) {
+        const r = kwSearchItems[i];
+        if (!r) return;
+        const box = document.getElementById("globalSearchResults");
+        box.hidden = true;
+        document.getElementById("globalSearch").blur();
+        if (r.kind === "appointment") openAppointmentEditor(r.item);
+        else openThemeEditor({ type: "theme", themeId: r.item.id ?? null, theme: r.item.theme, date: kwDay(r.item.date) });
+    }
+
+    function kwInitSearch() {
+        const input = document.getElementById("globalSearch");
+        const box = document.getElementById("globalSearchResults");
+        let timer = null;
+        input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => kwSearch(input.value), 120); });
+        input.addEventListener("focus", () => { if (input.value.trim().length >= 2) kwSearch(input.value); });
+        input.addEventListener("keydown", e => {
+            const btns = [...box.querySelectorAll(".kw-result")];
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                if (!btns.length) return;
+                kwSearchSel = (kwSearchSel + (e.key === "ArrowDown" ? 1 : -1) + btns.length) % btns.length;
+                btns.forEach((b, k) => b.classList.toggle("sel", k === kwSearchSel));
+                btns[kwSearchSel].scrollIntoView({ block: "nearest" });
+            } else if (e.key === "Enter") {
+                e.preventDefault();
+                const b = btns[kwSearchSel >= 0 ? kwSearchSel : 0];
+                if (b) kwOpenSearchResult(Number(b.dataset.i));
+            } else if (e.key === "Escape") {
+                box.hidden = true; input.blur();
+            }
+        });
+        box.addEventListener("click", e => {
+            const b = e.target.closest(".kw-result");
+            if (b) kwOpenSearchResult(Number(b.dataset.i));
+        });
+        document.addEventListener("click", e => {
+            if (!e.target.closest(".kw-search")) box.hidden = true;
+        });
+        document.addEventListener("keydown", e => {
+            if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+            const t = e.target;
+            if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+            e.preventDefault();
+            input.focus(); input.select();
+        });
+    }
+
+    /* ---------- Vandaag ---------- */
+
+    function kwNextSessionDate() {
+        const today = kwTodayISO();
+        const cands = new Set();
+        (themes || []).forEach(t => { const d = kwDay(t.date); if (d >= today) cands.add(d); });
+        (allData || []).forEach(a => { const d = kwDay(a.appointment_date); if (d >= today && isActiveBooking(a)) cands.add(d); });
+        const first = [...cands].sort().find(d => !kwIsBlocked(d));
+        return first || kwNextSaturdays(12).find(d => !kwIsBlocked(d)) || kwNextSaturdays(1)[0];
+    }
+
+    function kwPaymentBadge(a) {
+        if (isCancelledBooking(a)) return `<span class="kw-badge cancel">❌ Geannuleerd</span>`;
+        if (isPaidBooking(a)) return `<span class="kw-badge paid">✅ Betaald</span>`;
+        if (isBeurtenkaartBooking(a)) return `<span class="kw-badge pass">🎟️ Beurtenkaart</span>`;
+        if (String(a.payment_method || "").toLowerCase() === "onsite") return `<span class="kw-badge open">💶 Ter plaatse betalen</span>`;
+        return `<span class="kw-badge open">⏳ Nog te betalen</span>`;
+    }
+
+    let kwTodayFamilies = [];
+    let kwChildIndex = new Map();
+
+    function renderToday() {
+        const root = document.getElementById("todayRoot");
+        if (!root) return;
+        const date = kwNextSessionDate();
+        const isToday = date === kwTodayISO();
+        const row = getThemeRow(date);
+        const start = row?.start_time ? String(row.start_time).slice(0, 5) : "10:00";
+        const end = row?.end_time ? String(row.end_time).slice(0, 5) : "11:00";
+        const fams = (allData || []).filter(a => kwDay(a.appointment_date) === date && isActiveBooking(a));
+        kwTodayFamilies = fams;
+        kwChildIndex = new Map();
+        const booked = fams.reduce((s, a) => s + getAppointmentChildrenCount(a), 0);
+        const max = getMaxChildren(date);
+        const pct = Math.min(100, Math.round(booked / Math.max(1, max) * 100));
+        const openHere = fams.filter(isOpenPayment).length;
+        const openAll = (allData || []).filter(a => isUpcoming(a) && isOpenPayment(a)).length;
+        const wl = (waitlist || []).filter(w => kwDay(w.appointment_date) === date).length;
+
+        const famHtml = fams.length ? fams.map((a, fi) => {
+            const kids = getChildren(a).map(c => {
+                let cb = "";
+                if (c && c.id != null) {
+                    kwChildIndex.set(String(c.id), c);
+                    cb = `<input type="checkbox" title="Aanwezig" aria-label="Aanwezig" data-child="${escapeHtml(c.id)}" ${c.checked_in ? "checked" : ""}>`;
+                }
+                const age = c && c.age ? ` <span class="kw-muted">(${escapeHtml(c.age)} j)</span>` : "";
+                return `<li>${cb}${escapeHtml(c?.name || "Kind")}${age}</li>`;
+            }).join("");
+            const tel = a.phone || a.telephone || "";
+            return `<div class="kw-family">
+                <div class="kw-family-main">
+                    <b data-fam="${fi}" title="Inschrijving openen">👤 ${escapeHtml(a.name || "Onbekend")}</b>
+                    ${kwPaymentBadge(a)}
+                    <div class="kw-muted">👶 ${getAppointmentChildrenCount(a)} · ${escapeHtml(formatEuro(getStoredAmount(a)))}</div>
+                    <ul class="kw-kids">${kids}</ul>
+                </div>
+                <div class="kw-btn-row">
+                    ${tel ? `<a class="kw-icon-btn" href="tel:${escapeHtml(String(tel).replace(/[^\d+]/g, ""))}" title="Bellen">📞</a>` : ""}
+                    ${a.email ? `<a class="kw-icon-btn" href="mailto:${escapeHtml(a.email)}" title="E-mail sturen">✉️</a>` : ""}
+                    <button type="button" class="kw-icon-btn" data-fam="${fi}" title="Bewerken">✏️</button>
+                </div>
+            </div>`;
+        }).join("") : `<div class="empty-state">Nog geen inschrijvingen voor deze sessie.</div>`;
+
+        const sats = kwNextSaturdays(4).map(d => {
+            const bl = kwIsBlocked(d);
+            const t = getThemeRow(d);
+            const n = (allData || []).filter(a => kwDay(a.appointment_date) === d && isActiveBooking(a))
+                .reduce((s, a) => s + getAppointmentChildrenCount(a), 0);
+            let right;
+            if (bl) right = `<span class="kw-badge cancel">⛔ ${escapeHtml(bl.reason || "Geblokkeerd")}</span>`;
+            else if (t) right = `<span>🎨 <b>${escapeHtml(t.theme)}</b> <span class="kw-muted">${n}/${getMaxChildren(d)}</span></span>`;
+            else right = `<span class="kw-btn-row"><span class="kw-badge open">⚠️ nog geen thema</span>
+                <button type="button" class="btn btn-primary" data-addtheme="${d}" style="padding:8px 12px;">➕</button></span>`;
+            return `<div class="kw-sat"><span>${escapeHtml(kwShortDate(d))}</span>${right}</div>`;
+        }).join("");
+
+        root.innerHTML = `<div class="kw-today-grid">
+            <section class="admin-card">
+                <div class="dashboard-card-header">
+                    <div>
+                        <div class="kw-muted">${isToday ? "🌟 Vandaag" : "Volgende sessie"}</div>
+                        <h2 style="margin:2px 0;text-transform:capitalize;">${escapeHtml(kwLongDate(date))}</h2>
+                        <div>🎨 ${row ? `<b>${escapeHtml(row.theme)}</b>` : `<span class="kw-badge open">⚠️ nog geen thema</span>`} · 🕙 ${escapeHtml(start)}–${escapeHtml(end)}</div>
+                    </div>
+                    <div class="kw-btn-row">
+                        <button type="button" class="btn btn-gray" id="kwCopyEmails">📋 Kopieer e-mails</button>
+                        <button type="button" class="btn btn-gray" onclick="openPrintList()">🖨️ Lijst</button>
+                    </div>
+                </div>
+                <div class="kw-progress ${booked >= max ? "full" : ""}"><span style="width:${pct}%"></span></div>
+                <div class="kw-muted"><b>${booked}</b> / ${max} kinderen ingeschreven · ${fams.length} ${fams.length === 1 ? "gezin" : "gezinnen"}</div>
+                <div class="kw-pills">
+                    <span class="kw-pill ${openHere ? "warn" : "ok"}">💶 ${openHere} open betaling${openHere === 1 ? "" : "en"} deze sessie</span>
+                    <span class="kw-pill">⏳ ${wl} op wachtlijst</span>
+                    <span class="kw-pill ${openAll ? "warn" : "ok"}">📋 ${openAll} onbetaald (alle komende)</span>
+                </div>
+                <div id="kwFamilies">${famHtml}</div>
+            </section>
+            <section class="admin-card">
+                <h2>📆 Komende zaterdagen</h2>
+                ${sats}
+                <div class="kw-btn-row" style="margin-top:12px;">
+                    <button type="button" class="btn btn-gray" onclick="showTab('themas',{top:true})">🎨 Thema's plannen</button>
+                </div>
+            </section>
+        </div>`;
+
+        root.querySelector("#kwCopyEmails").onclick = () => {
+            const mails = [...new Set(fams.map(a => String(a.email || "").trim()).filter(Boolean))];
+            kwCopy(mails.join(", "), "📋 " + mails.length + " e-mailadres(sen) gekopieerd.");
+        };
+    }
+
+    async function kwToggleCheckIn(el) {
+        const child = kwChildIndex.get(el.dataset.child);
+        if (!child) return;
+        const checked = el.checked;
+        el.disabled = true;
+        const { error } = await sb.from("children")
+            .update({ checked_in: checked, checked_in_at: checked ? new Date().toISOString() : null })
+            .eq("id", child.id);
+        el.disabled = false;
+        if (error) {
+            el.checked = !checked;
+            showToast("Aanwezigheid kon niet worden opgeslagen: " + (error.message || ""), true);
+            return;
+        }
+        child.checked_in = checked;
+        child.checked_in_at = checked ? new Date().toISOString() : null;
+        showToast(checked ? "✅ " + (child.name || "Kind") + " is aanwezig." : "Aanwezigheid verwijderd.");
+    }
+
+    function kwInitToday() {
+        const root = document.getElementById("todayRoot");
+        root.addEventListener("click", e => {
+            const f = e.target.closest("[data-fam]");
+            if (f) { const a = kwTodayFamilies[Number(f.dataset.fam)]; if (a) openAppointmentEditor(a); return; }
+            const t = e.target.closest("[data-addtheme]");
+            if (t) kwAddThemeFor(t.dataset.addtheme);
+        });
+        root.addEventListener("change", e => {
+            if (e.target.matches("input[data-child]")) kwToggleCheckIn(e.target);
+        });
+    }
+
+    function kwAddThemeFor(date) {
+        showTab("themas");
+        const d = document.getElementById("themeDate");
+        if (d) d.value = date;
+        const n = document.getElementById("themeName");
+        if (n) { n.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => n.focus(), 300); }
+    }
+
+    /* ---------- Bulk thema's plannen ---------- */
+
+    function renderBulkThemes() {
+        const list = document.getElementById("bulkThemeList");
+        if (!list) return;
+        const dl = document.getElementById("themeSuggestions");
+        const names = [...new Set((themes || []).map(t => String(t.theme || "").trim()).filter(Boolean))]
+            .sort((a, b) => a.localeCompare(b, "nl"));
+        dl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
+
+        list.innerHTML = kwNextSaturdays(12).map(d => {
+            const bl = kwIsBlocked(d);
+            const t = getThemeRow(d);
+            if (bl) {
+                return `<div class="bulk-row blocked"><div class="bulk-date"><b>${escapeHtml(kwShortDate(d))}</b></div>
+                    <input type="text" disabled value="⛔ Geblokkeerd${bl.reason ? ": " + escapeHtml(bl.reason) : ""}"><span></span></div>`;
+            }
+            const th = t?.theme || "", ds = t?.description || "";
+            return `<div class="bulk-row" data-date="${d}" data-orig-theme="${escapeHtml(th)}" data-orig-desc="${escapeHtml(ds)}">
+                <div class="bulk-date"><b>${escapeHtml(kwShortDate(d))}</b><span class="kw-muted">${t ? "✔️ gepland" : "⚠️ nog geen thema"}</span></div>
+                <input type="text" class="bulk-theme" list="themeSuggestions" maxlength="120" placeholder="Thema" value="${escapeHtml(th)}">
+                <input type="text" class="bulk-desc" maxlength="1000" placeholder="Uitleg (optioneel)" value="${escapeHtml(ds)}">
+            </div>`;
+        }).join("");
+    }
+
+    function kwBulkChanged(row) {
+        const th = row.querySelector(".bulk-theme").value.trim();
+        const ds = row.querySelector(".bulk-desc").value.trim();
+        return th !== (row.dataset.origTheme || "") || ds !== (row.dataset.origDesc || "");
+    }
+
+    async function saveBulkThemes() {
+        const rows = [...document.querySelectorAll("#bulkThemeList .bulk-row[data-date]")];
+        const payload = [];
+        for (const r of rows) {
+            if (!kwBulkChanged(r)) continue;
+            const theme = r.querySelector(".bulk-theme").value.trim();
+            const description = r.querySelector(".bulk-desc").value.trim() || null;
+            if (!theme) {
+                if (r.dataset.origTheme) {
+                    showToast("Een thema leegmaken kan niet hier: verwijder het via de kalender (" + kwShortDate(r.dataset.date) + ").", true);
+                    return;
+                }
+                if (description) { showToast("Vul ook een thema in voor " + kwShortDate(r.dataset.date) + ".", true); return; }
+                continue;
+            }
+            payload.push({ date: r.dataset.date, theme, description });
+        }
+        if (!payload.length) { showToast("Er is niets gewijzigd."); return; }
+        const btn = document.getElementById("bulkThemeSaveBtn");
+        btn.disabled = true;
+        const { error } = await sb.from("themes").upsert(payload, { onConflict: "date" });
+        btn.disabled = false;
+        if (error) {
+            console.error(error);
+            showToast("Opslaan mislukt: " + (error.message || "onbekende fout"), true);
+            return;
+        }
+        showToast("✅ " + payload.length + " thema('s) opgeslagen.");
+        await loadData();
+    }
+
+    function kwInitBulk() {
+        const list = document.getElementById("bulkThemeList");
+        list.addEventListener("input", e => {
+            const r = e.target.closest(".bulk-row[data-date]");
+            if (r) r.classList.toggle("changed", kwBulkChanged(r));
+        });
+    }
+
+    /* ---------- Mailinglijst ---------- */
+
+    let newsletterRows = null;
+    let newsletterLoading = false;
+
+    async function loadNewsletter(force) {
+        if (newsletterLoading) return;
+        if (newsletterRows && !force) { renderNewsletter(); return; }
+        newsletterLoading = true;
+        document.getElementById("newsletterCount").textContent = "Laden...";
+        const { data, error } = await sb.from("newsletter_subscribers").select("*").order("created_at", { ascending: false });
+        newsletterLoading = false;
+        if (error) {
+            console.warn("Mailinglijst niet beschikbaar:", error);
+            newsletterRows = null;
+            document.getElementById("newsletterCount").textContent = "";
+            document.getElementById("newsletterList").innerHTML =
+                `<div class="empty-state">⚠️ De mailinglijst is nog niet beschikbaar.<br>Voer eerst <b>supabase/sql/newsletter.sql</b> uit in Supabase.</div>`;
+            return;
+        }
+        newsletterRows = data || [];
+        renderNewsletter();
+    }
+
+    function kwActiveSubscribers() {
+        return (newsletterRows || []).filter(r => !r.unsubscribed_at && r.email);
+    }
+
+    function renderNewsletter() {
+        if (!newsletterRows) return;
+        const active = kwActiveSubscribers();
+        const gone = newsletterRows.length - active.length;
+        document.getElementById("newsletterCount").textContent =
+            active.length + " actieve inschrijving" + (active.length === 1 ? "" : "en") + (gone ? " · " + gone + " uitgeschreven" : "");
+        const q = (document.getElementById("newsletterSearch").value || "").trim().toLowerCase();
+        const rows = active.filter(r => !q || [r.email, r.name].join(" ").toLowerCase().includes(q));
+        const list = document.getElementById("newsletterList");
+        if (!rows.length) { list.innerHTML = `<div class="empty-state">Geen inschrijvingen gevonden.</div>`; return; }
+        list.innerHTML = `<table class="kw-table"><thead><tr><th>Naam</th><th>E-mail</th><th>Sinds</th><th></th></tr></thead><tbody>` +
+            rows.map(r => `<tr>
+                <td>${escapeHtml(r.name || "–")}</td>
+                <td><a href="mailto:${escapeHtml(r.email)}">${escapeHtml(r.email)}</a></td>
+                <td>${escapeHtml(r.created_at ? new Date(r.created_at).toLocaleDateString("nl-BE") : "")}</td>
+                <td><button type="button" class="btn btn-gray" data-unsub="${escapeHtml(r.id)}">Uitschrijven</button></td>
+            </tr>`).join("") + `</tbody></table>`;
+    }
+
+    async function unsubscribeNewsletter(id) {
+        const r = (newsletterRows || []).find(x => String(x.id) === String(id));
+        if (!r || !confirm("Wil je " + r.email + " uitschrijven van de mailinglijst?")) return;
+        const now = new Date().toISOString();
+        const { error } = await sb.from("newsletter_subscribers").update({ unsubscribed_at: now }).eq("id", r.id);
+        if (error) { showToast("Uitschrijven mislukt: " + (error.message || ""), true); return; }
+        r.unsubscribed_at = now;
+        renderNewsletter();
+        showToast("✅ " + r.email + " is uitgeschreven.");
+    }
+
+    function copyNewsletterEmails() {
+        const mails = [...new Set(kwActiveSubscribers().map(r => r.email.trim()))];
+        kwCopy(mails.join(", "), "📋 " + mails.length + " e-mailadressen gekopieerd (plak ze in BCC).");
+    }
+
+    function exportNewsletterCSV() {
+        const rows = kwActiveSubscribers();
+        if (!rows.length) { showToast("Geen inschrijvingen om te exporteren.", true); return; }
+        const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+        const csv = "\uFEFF" + ["naam;email;ingeschreven_op"].concat(
+            rows.map(r => [q(r.name), q(r.email), q(r.created_at ? new Date(r.created_at).toLocaleDateString("nl-BE") : "")].join(";"))
+        ).join("\r\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        a.download = "mailinglijst-" + kwTodayISO() + ".csv";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    /* ---------- Na elke loadData() ---------- */
+
+    function kwAfterLoad() {
+        renderToday();
+        renderBulkThemes();
+        if (kwCurrentTab === "themas" && calendar) requestAnimationFrame(() => calendar.updateSize());
+    }
+
+    function kwInit() {
+        kwInitTabs();
+        kwInitSearch();
+        kwInitToday();
+        kwInitBulk();
+        document.getElementById("newsletterList").addEventListener("click", e => {
+            const b = e.target.closest("[data-unsub]");
+            if (b) unsubscribeNewsletter(b.dataset.unsub);
+        });
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kwInit);
+    else kwInit();
 
 </script>
 
