@@ -11,7 +11,7 @@
                    style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
                    font-src 'self' data:;
                    img-src 'self' data: blob: https:;
-                   connect-src 'self' https://nafajvywiknelkgufpac.supabase.co https://*.supabase.co https://api.emailjs.com https://*.emailjs.com;
+                   connect-src 'self' https://nafajvywiknelkgufpac.supabase.co https://*.supabase.co wss://nafajvywiknelkgufpac.supabase.co https://api.emailjs.com https://*.emailjs.com;
                    object-src 'none';
                    base-uri 'self';
                    form-action 'self';
@@ -2988,9 +2988,13 @@
     const EMAILJS_ADMIN_TEMPLATE =
         "template_nndh15x";
 
-    emailjs.init({
-        publicKey: EMAILJS_PUBLIC_KEY
-    });
+    try {
+        emailjs.init({
+            publicKey: EMAILJS_PUBLIC_KEY
+        });
+    } catch (err) {
+        console.warn("EmailJS niet beschikbaar:", err);
+    }
 
     document.addEventListener(
         "DOMContentLoaded",
@@ -3775,21 +3779,21 @@
             testimonials =
                 testimonialResult.data || [];
 
-            updateDashboard();
-
-            renderCalendar();
-
-            renderWaitlist();
-
-            renderNoPhotoConsent();
-
-            renderTestimonials();
-
-            renderGallery();
-
-            renderBeurtenkaarten();
-
-            try { kwAfterLoad(); } catch (e) { kwReportError(e); }
+            /* Elk onderdeel apart tekenen: een fout in één onderdeel
+               (bv. grafiek of kalender op een oudere iPhone) mag de
+               rest van de pagina niet blokkeren. */
+            [
+                ["Dashboard", updateDashboard],
+                ["Kalender", renderCalendar],
+                ["Wachtlijst", renderWaitlist],
+                ["Fotoweigeringen", renderNoPhotoConsent],
+                ["Getuigenissen", renderTestimonials],
+                ["Galerij", renderGallery],
+                ["Beurtenkaarten", renderBeurtenkaarten],
+                ["Vandaag", kwAfterLoad]
+            ].forEach(([label, fn]) => {
+                try { fn(); } catch (e) { kwReportError(e, label); }
+            });
 
         } catch (error) {
 
@@ -11639,6 +11643,9 @@ ${item.published
        REALTIME
     ========================================================= */
 
+    /* Live-updates zijn optioneel: als de WebSocket faalt (bv. Safari/iPhone),
+       mag dat de rest van de pagina NOOIT blokkeren. */
+    try {
     sb.channel(
         "admin-live"
     )
@@ -11687,6 +11694,9 @@ ${item.published
             }
         )
         .subscribe();
+    } catch (err) {
+        console.warn("Live-updates niet beschikbaar:", err);
+    }
 
     /* =========================================================
        MODAL CLICK OUTSIDE / ESC
@@ -12451,9 +12461,13 @@ ${item.published
     }
 
     /* Fouten zichtbaar maken (handig op iPhone, waar je geen console hebt) */
-    function kwReportError(e) {
-        const msg = (e && (e.message || e.reason?.message || e.reason)) || String(e);
+    function kwReportError(e, label) {
+        let msg = (e && (e.message || e.reason?.message || e.reason)) || String(e);
         if (/ResizeObserver loop|Script error\.?$/i.test(msg)) return;
+        /* Eerste regel van de stack: toont waar het misging (ook op iPhone) */
+        const where = String((e && (e.stack || e.error?.stack)) || "").split("\n").find(l => l.trim()) || "";
+        if (label) msg = label + ": " + msg;
+        if (where && !where.includes(msg)) msg += " [" + where.trim().slice(0, 160) + "]";
         console.error(e);
         let box = document.getElementById("kwErrorBox");
         if (!box) {
@@ -12464,7 +12478,9 @@ ${item.published
             const main = document.querySelector("main.page") || document.body;
             main.insertBefore(box, main.firstChild);
         }
-        box.textContent = "⚠️ Er liep iets mis: " + msg + " — stuur deze melding door als het probleem blijft.";
+        const line = document.createElement("div");
+        line.textContent = "⚠️ " + msg;
+        box.appendChild(line);
     }
     window.addEventListener("error", e => kwReportError(e.error || e));
     window.addEventListener("unhandledrejection", e => kwReportError(e.reason || e));
