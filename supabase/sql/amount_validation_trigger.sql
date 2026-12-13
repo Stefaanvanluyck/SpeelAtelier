@@ -107,11 +107,11 @@ BEGIN
         END IF;
 
         -- 2.5  Bedrag server-side herberekenen (clientwaarde wordt genegeerd)
-        --      Prijzen: 1e kind €18, elk extra kind €15.
+        --      Prijzen: 1e kind €20, elk extra kind €18.
         --      Beurtenkaart-betalingen overslaan: die worden op 0 gezet
         --      door trg_apply_beurtenkaart_payment.
         IF COALESCE(NEW.payment_method, 'onsite') <> 'pass' THEN
-            NEW.amount := 18 + GREATEST(0, NEW.children_count - 1) * 15;
+            NEW.amount := 20 + GREATEST(0, NEW.children_count - 1) * 18;
 
             -- 2.6  Transactiekost van €0,40 bij online betaling
             IF COALESCE(NEW.payment_method, 'onsite') = 'online' THEN
@@ -152,7 +152,7 @@ BEGIN
     -- ----------------------------------------------------------------------
     IF TG_OP = 'UPDATE' AND NEW.amount IS NULL
        AND COALESCE(NEW.payment_method, 'onsite') <> 'pass' THEN
-        NEW.amount := 18 + GREATEST(0, NEW.children_count - 1) * 15;
+        NEW.amount := 20 + GREATEST(0, NEW.children_count - 1) * 18;
         IF COALESCE(NEW.payment_method, 'onsite') = 'online' THEN
             NEW.amount := NEW.amount + 0.40;
         END IF;

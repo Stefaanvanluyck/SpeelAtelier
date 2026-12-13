@@ -3,7 +3,7 @@
 -- ============================================================================
 -- Per datum in `themes` kunnen afwijkende instellingen gelden. Laat een kolom
 -- leeg (NULL) om de standaardwaarde te gebruiken:
---   price_per_child  NULL = standaard (€18 eerste kind, €15 extra kind)
+--   price_per_child  NULL = standaard (€20 eerste kind, €18 extra kind)
 --   allow_pass       standaard true (beurtenkaart toegestaan)
 --   max_children     NULL = 12
 --   start_time       NULL = 10:00
@@ -52,8 +52,8 @@ SET search_path = public
 AS $$
 DECLARE
     c_default_max  constant integer := 12;
-    c_price_first  constant numeric := 18;
-    c_price_extra  constant numeric := 15;
+    c_price_first  constant numeric := 20;
+    c_price_extra  constant numeric := 18;
     c_online_fee   constant numeric := 0.40;
 
     v_max_children integer := c_default_max;

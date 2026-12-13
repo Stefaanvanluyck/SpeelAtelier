@@ -1512,8 +1512,24 @@
         }
         @media (max-width: 760px) {
             .topbar { position: static; flex-wrap: wrap; }
-            .topbar-actions { overflow-x: auto; flex-wrap: nowrap; width: 100%; padding-bottom: 4px; }
-            .topbar-actions .btn { flex: 0 0 auto; }
+            /* Knoppen in een raster: alles zichtbaar, niets zijwaarts scrollen */
+            .topbar-actions {
+                display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px; width: 100%; justify-content: stretch !important;
+            }
+            .topbar-actions .btn {
+                width: 100%; padding: 10px 8px; font-size: .85rem; justify-content: center;
+                text-align: center; white-space: normal; line-height: 1.2; box-sizing: border-box;
+            }
+            .kw-tabbar { position: static !important; }
+            .kw-tabs {
+                display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr));
+                overflow: visible !important; gap: 6px;
+            }
+            .kw-tab {
+                padding: 8px 4px; font-size: .78rem; white-space: normal; line-height: 1.15;
+                text-align: center; border-radius: 14px;
+            }
             .kw-tabbar { top: 0 !important; flex-wrap: wrap; padding: 8px 10px; }
             .kw-tabs { width: 100%; flex-basis: 100%; }
             .kw-search { flex: 1 1 100%; }
@@ -1606,7 +1622,7 @@
 <main class="page">
 
     <!-- ===== TAB: vandaag ===== -->
-    <div class="tab-panel" id="tab-vandaag" role="tabpanel" hidden>
+    <div class="tab-panel" id="tab-vandaag" role="tabpanel">
     <div id="todayRoot"><div class="admin-card">⏳ Gegevens laden...</div></div>
     </div>
 
@@ -1884,7 +1900,7 @@
 
         <details class="special-session-fields" id="newSpecialDetails">
             <summary>✨ Speciale sessie (optioneel, bv. Kerstspecial)</summary>
-            <p class="special-hint">Laat leeg voor een gewone sessie (€18/€15, 10u–11u, 12 plaatsen, beurtenkaart toegestaan). Je kan dit later ook aanpassen door op het thema in de kalender te klikken.</p>
+            <p class="special-hint">Laat leeg voor een gewone sessie (€20/€18, 10u–11u, 12 plaatsen, beurtenkaart toegestaan). Je kan dit later ook aanpassen door op het thema in de kalender te klikken.</p>
             <div class="admin-actions" style="flex-wrap:wrap;">
                 <label>Prijs per kind (€)
                     <input id="newSpecialPrice" type="number" min="0" step="0.5" placeholder="standaard"></label>
@@ -2383,8 +2399,8 @@
             </label>
 
             <select id="bkType">
-                <option value="10">10-beurtenkaart (€150)</option>
-                <option value="5">5-beurtenkaart (€80)</option>
+                <option value="10">10-beurtenkaart (€170)</option>
+                <option value="5">5-beurtenkaart (€90)</option>
             </select>
         </div>
 
@@ -2857,7 +2873,7 @@
 
             <details class="special-session-fields" id="editSpecialDetails">
                 <summary>✨ Speciale sessie (optioneel)</summary>
-                <p class="special-hint">Laat leeg voor een gewone sessie (€18/€15, 10u–11u, 12 plaatsen, beurtenkaart toegestaan).</p>
+                <p class="special-hint">Laat leeg voor een gewone sessie (€20/€18, 10u–11u, 12 plaatsen, beurtenkaart toegestaan).</p>
                 <div class="form-grid">
                     <div class="form-field">
                         <label for="editSpecialPrice">Prijs per kind (€)</label>
@@ -3136,8 +3152,8 @@
         }
 
         return (
-            18 +
-            Math.max(0, count - 1) * 15
+            20 +
+            Math.max(0, count - 1) * 18
         );
     }
 
@@ -3773,7 +3789,7 @@
 
             renderBeurtenkaarten();
 
-            try { kwAfterLoad(); } catch (e) { console.error("Vandaag/planning:", e); }
+            try { kwAfterLoad(); } catch (e) { kwReportError(e); }
 
         } catch (error) {
 
@@ -3781,6 +3797,14 @@
                 "Load error:",
                 error
             );
+
+            const todayRoot = document.getElementById("todayRoot");
+            if (todayRoot) {
+                todayRoot.innerHTML =
+                    '<div class="admin-card">⚠️ De gegevens konden niet worden geladen: ' +
+                    escapeHtml(error.message || "onbekende fout") +
+                    '<br><br><button class="btn btn-primary" onclick="location.reload()">🔄 Opnieuw proberen</button></div>';
+            }
 
             showToast(
                 "De gegevens konden niet worden geladen: " +
@@ -6481,9 +6505,9 @@
 
                     const priceLabel =
                         type === "5"
-                            ? " (€80)"
+                            ? " (€90)"
                             : type === "10"
-                                ? " (€150)"
+                                ? " (€170)"
                                 : "";
 
                     const stamps =
@@ -12409,15 +12433,41 @@ ${item.published
     }
 
     function kwInit() {
-        kwInitTabs();
-        kwInitSearch();
-        kwInitToday();
-        kwInitBulk();
-        document.getElementById("newsletterList").addEventListener("click", e => {
-            const b = e.target.closest("[data-unsub]");
-            if (b) unsubscribeNewsletter(b.dataset.unsub);
+        /* Elk onderdeel apart: één fout mag de rest niet blokkeren */
+        [kwInitTabs, kwInitSearch, kwInitToday, kwInitBulk, () => {
+            document.getElementById("newsletterList").addEventListener("click", e => {
+                const b = e.target.closest("[data-unsub]");
+                if (b) unsubscribeNewsletter(b.dataset.unsub);
+            });
+        }].forEach(fn => {
+            try { fn(); } catch (e) { kwReportError(e); }
         });
+
+        /* Vangnet: nooit een lege pagina */
+        if (!document.querySelector(".tab-panel:not([hidden])")) {
+            const p = document.getElementById("tab-vandaag");
+            if (p) p.hidden = false;
+        }
     }
+
+    /* Fouten zichtbaar maken (handig op iPhone, waar je geen console hebt) */
+    function kwReportError(e) {
+        const msg = (e && (e.message || e.reason?.message || e.reason)) || String(e);
+        if (/ResizeObserver loop|Script error\.?$/i.test(msg)) return;
+        console.error(e);
+        let box = document.getElementById("kwErrorBox");
+        if (!box) {
+            box = document.createElement("div");
+            box.id = "kwErrorBox";
+            box.style.cssText = "margin:12px;padding:12px 14px;border-radius:14px;background:#fff0f1;color:#a3122a;" +
+                "border:1px solid #f5b5be;font-size:.85rem;word-break:break-word;";
+            const main = document.querySelector("main.page") || document.body;
+            main.insertBefore(box, main.firstChild);
+        }
+        box.textContent = "⚠️ Er liep iets mis: " + msg + " — stuur deze melding door als het probleem blijft.";
+    }
+    window.addEventListener("error", e => kwReportError(e.error || e));
+    window.addEventListener("unhandledrejection", e => kwReportError(e.reason || e));
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kwInit);
     else kwInit();

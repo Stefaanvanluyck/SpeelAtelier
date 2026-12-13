@@ -23,7 +23,7 @@ die niet vanuit de client-code geregeld kunnen worden:
 
 > De trigger geldt voor de `appointments`-tabel:
 > - **INSERT** (ter plaatse of online): bedrag wordt herberekend volgens
->   prijs 1e kind €18 + €15 per extra kind (+ €0,40 transactiekost online).
+>   prijs 1e kind €20 + €18 per extra kind (+ €0,40 transactiekost online).
 >   `payment_status` wordt geforceerd op `pending`.
 > - De `mollie_payment_id`-kolom wordt gebruikt om de Mollie-payment te koppelen
 >   aan de inschrijving.
@@ -118,7 +118,7 @@ RLS-schema compatibel is):
 ## Controle na implementatie
 
 - [ ] `su -c`-achtige test: probeer via de browser een inschrijving met
-      `amount = 0` te versturen → de DB slaat exact €18/€33/€48/€63 (+€0,40)
+      `amount = 0` te versturen → de DB slaat exact €20/€38/€56/€74 (+€0,40)
       op.
 - [ ] Probeer `children_count = 10` te versturen → foutmelding.
 - [ ] Probeer een inschrijving op een geblokkeerde datum of doordeweeks

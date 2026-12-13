@@ -191,8 +191,8 @@ SET search_path = public
 AS $$
 DECLARE
     c_max_children constant integer := 12;
-    c_price_first  constant numeric := 18;
-    c_price_extra  constant numeric := 15;
+    c_price_first  constant numeric := 20;
+    c_price_extra  constant numeric := 18;
     c_online_fee   constant numeric := 0.40;
 
     v_booked   integer := 0;

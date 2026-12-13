@@ -40,8 +40,8 @@ const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
 });
 
 // Prijzen — houd deze gelijk met index.html en de SQL-trigger.
-const PRICE_FIRST = 18;
-const PRICE_EXTRA = 15;
+const PRICE_FIRST = 20;
+const PRICE_EXTRA = 18;
 const TRANSACTION_FEE_ONLINE = 0.40;
 
 const EMAIL_REGEX =
