@@ -159,6 +159,25 @@ CDN-scripts zijn vastgezet met SRI. Nieuwe hash berekenen: `curl -s URL | openss
 
 ---
 
+## Beurtenkaart online kopen
+
+1. SQL Editor: draai `sql/beurtenkaart_online.sql` (na `security_hardening_2026.sql`).
+2. Deployen:
+   ```bash
+   supabase functions deploy create-beurtenkaart-payment
+   supabase functions deploy beurtenkaart-webhook --no-verify-jwt
+   ```
+3. Secrets: gebruikt de bestaande `MOLLIE_API_KEY`, `BASE_URL` en de mailinstellingen van de webshop
+   (`SMTP_*` of `EMAILJS_SHOP_TEMPLATE`). Meldingen voor de beheerder gaan naar
+   `BEURTENKAART_ADMIN_EMAIL` (of anders `SHOP_ADMIN_EMAIL`).
+
+Prijzen (5 = €90, 10 = €170) staan in `create-beurtenkaart-payment/index.ts`; houd ze gelijk met
+`index.html` en `admin.html`. Na betaling worden de beurten **bijgeteld** bij een bestaande kaart
+op hetzelfde e-mailadres (of er wordt een nieuwe kaart aangemaakt). Aankopen staan in de tabel
+`beurtenkaart_aankopen`.
+
+---
+
 ## Webshop (jufvalerie.be/shop/)
 
 Volledig gescheiden van de inschrijvingen: eigen tabellen (`shop_*`), eigen

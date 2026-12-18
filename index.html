@@ -882,6 +882,54 @@
             border-radius: 10px;
         }
 
+        .bk-buy {
+            background: white;
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 480px;
+        }
+
+        .bk-buy input[type="text"],
+        .bk-buy input[type="email"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        .bk-buy-types {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .bk-buy small {
+            color: #666;
+        }
+
+        .bk-buy-msg:empty {
+            display: none;
+        }
+
+        .bk-buy-msg {
+            padding: 10px;
+            border-radius: 8px;
+            background: #fff4e5;
+        }
+
+        .bk-buy-msg.ok {
+            background: #e8f6ea;
+        }
+
+        .bk-buy-msg.err {
+            background: #fdecec;
+        }
+
         /* =========================================================
            PUBLIC CALENDAR
         ========================================================= */
@@ -3595,7 +3643,7 @@ margin-left:0;
 
         </p>
 
-        <h3>🎟️ Beurtenkaarten</h3>
+        <h3 id="beurtenkaarten">🎟️ Beurtenkaarten</h3>
 
         <p>
             Wil je vaker deelnemen?
@@ -3647,13 +3695,40 @@ margin-left:0;
         <p>
 
             Beurtenkaarten zijn ter plaatse verkrijgbaar
-            tijdens het speelatelier.
-
-            Betalen kan via
-            <strong>📱 Payconiq</strong> of
-            <strong>💵 cash</strong>.
+            tijdens het speelatelier
+            (betalen via <strong>📱 Payconiq</strong> of
+            <strong>💵 cash</strong>),
+            of je koopt ze hieronder <strong>💳 online</strong>
+            (zonder transactiekost).
 
         </p>
+
+        <form id="bkBuyForm" class="bk-buy" novalidate>
+
+            <h4 style="margin:0 0 10px;">🛒 Beurtenkaart online kopen</h4>
+
+            <div class="bk-buy-types" role="radiogroup" aria-label="Type beurtenkaart">
+                <label><input type="radio" name="bkType" value="5" checked> 5-beurtenkaart – €90</label>
+                <label><input type="radio" name="bkType" value="10"> 10-beurtenkaart – €170</label>
+            </div>
+
+            <label for="bkBuyName">Naam ouder</label>
+            <input id="bkBuyName" type="text" maxlength="100" autocomplete="name" required>
+
+            <label for="bkBuyEmail">E-mailadres</label>
+            <input id="bkBuyEmail" type="email" maxlength="254" autocomplete="email" required>
+
+            <small>
+                De kaart wordt gekoppeld aan dit e-mailadres. Gebruik hetzelfde adres
+                wanneer je inschrijft met je beurtenkaart. Heb je al een kaart?
+                Dan worden de nieuwe beurten erbij geteld.
+            </small>
+
+            <div id="bkBuyMsg" class="bk-buy-msg" role="status" aria-live="polite"></div>
+
+            <button type="submit" class="btn" id="bkBuyBtn">💳 Online betalen</button>
+
+        </form>
 
         <h3>👶 Plaatsen</h3>
 
@@ -8159,6 +8234,90 @@ margin-left:0;
 
         }
     );
+
+
+    /* =========================================================
+       BEURTENKAART ONLINE KOPEN
+    ========================================================= */
+
+    function setBkMsg(text, kind = "") {
+        const el = document.getElementById("bkBuyMsg");
+        if (!el) return;
+        el.textContent = text;
+        el.className = "bk-buy-msg" + (kind ? " " + kind : "");
+    }
+
+    async function submitBeurtenkaartPurchase(e) {
+        e.preventDefault();
+        const btn = document.getElementById("bkBuyBtn");
+        const name = document.getElementById("bkBuyName").value.trim();
+        const email = document.getElementById("bkBuyEmail").value.trim();
+        const type = Number(document.querySelector('input[name="bkType"]:checked')?.value);
+
+        if (!name) return setBkMsg("Vul je naam in.", "err");
+        if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
+            return setBkMsg("Vul een geldig e-mailadres in.", "err");
+        }
+
+        btn.disabled = true;
+        setBkMsg("Betaalpagina wordt geopend…");
+        try {
+            const { data, error } = await sb.functions.invoke("create-beurtenkaart-payment", {
+                body: { name, email, type },
+            });
+            if (error) {
+                let msg = "De betaling kon niet gestart worden. Probeer later opnieuw.";
+                try { msg = (await error.context.json()).error || msg; } catch { /* standaardmelding */ }
+                throw new Error(msg);
+            }
+            if (!data?.checkoutUrl) throw new Error("Geen betaallink ontvangen.");
+            window.location.href = data.checkoutUrl;
+        } catch (err) {
+            console.error("Beurtenkaart kopen mislukt:", err);
+            setBkMsg(err.message, "err");
+            btn.disabled = false;
+        }
+    }
+
+    async function handleBeurtenkaartReturn() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("beurtenkaart") !== "return") return;
+
+        const id = params.get("aankoop");
+        const token = params.get("token");
+        history.replaceState({}, document.title, window.location.pathname + "#beurtenkaarten");
+        document.getElementById("beurtenkaarten")?.scrollIntoView({ behavior: "smooth" });
+        if (!id || !token) return;
+
+        setBkMsg("Betaling wordt gecontroleerd…");
+
+        // De webhook kan enkele seconden later binnenkomen: even pollen.
+        for (let i = 0; i < 10; i++) {
+            try {
+                const { data } = await sb.functions.invoke("create-beurtenkaart-payment", {
+                    body: { action: "status", id, token },
+                });
+                if (data?.status === "paid" && data.granted) {
+                    return setBkMsg(
+                        `🎉 Bedankt! Je ${data.type}-beurtenkaart is betaald en actief. ` +
+                        "Je ontvangt een bevestiging per e-mail.", "ok");
+                }
+                if (["failed", "cancelled", "expired"].includes(data?.status)) {
+                    return setBkMsg("De betaling werd niet voltooid. Je kan het opnieuw proberen.", "err");
+                }
+            } catch (err) {
+                console.error(err);
+            }
+            await new Promise((r) => setTimeout(r, 2000));
+        }
+        setBkMsg("Je betaling wordt nog verwerkt. Je ontvangt een e-mail zodra je beurtenkaart actief is.");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("bkBuyForm")
+            ?.addEventListener("submit", submitBeurtenkaartPurchase);
+        handleBeurtenkaartReturn();
+    });
 
 
     /* =========================================================
