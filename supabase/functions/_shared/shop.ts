@@ -12,6 +12,7 @@
 // ============================================================================
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { Buffer } from "node:buffer";
 import { PDFDocument, PDFFont, PDFPage, rgb, StandardFonts } from "npm:pdf-lib@1.17.1";
 
 export const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -238,11 +239,14 @@ function mailLayout(subject: string, inner: string): string {
         `</div></body></html>`;
 }
 
+export type MailAttachment = { filename: string; content: Uint8Array; contentType?: string };
+
 export async function sendShopEmail(
     to: string,
     subject: string,
     messageHtml: string,
     replyTo = "",
+    attachments: MailAttachment[] = [],
 ): Promise<boolean> {
     if (!to) {
         console.error("Geen ontvanger; mail niet verstuurd.");
@@ -260,12 +264,25 @@ export async function sendShopEmail(
                 html: mailLayout(subject, messageHtml),
                 text: htmlToText(messageHtml),
                 ...(replyTo ? { replyTo } : {}),
+                ...(attachments.length
+                    ? {
+                        attachments: attachments.map((a) => ({
+                            filename: a.filename,
+                            content: Buffer.from(a.content),
+                            contentType: a.contentType ?? "application/pdf",
+                        })),
+                    }
+                    : {}),
             });
             return true;
         } catch (err) {
             console.error("SMTP-fout:", err);
             return false;
         }
+    }
+
+    if (attachments.length) {
+        console.warn("EmailJS ondersteunt geen bijlagen; mail wordt zonder bijlage verstuurd.");
     }
 
     if (provider !== "emailjs") {

@@ -14,7 +14,8 @@
 // Deploy:  supabase functions deploy beurtenkaart-webhook --no-verify-jwt
 // ============================================================================
 
-import { escapeHtml, euro, mollie, sb, sendShopEmail } from "../_shared/shop.ts";
+import { escapeHtml, euro, type MailAttachment, mollie, sb, sendShopEmail } from "../_shared/shop.ts";
+import { renderBeurtenkaartPdf } from "../_shared/beurtenkaart-pdf.ts";
 
 const ADMIN_EMAIL = Deno.env.get("BEURTENKAART_ADMIN_EMAIL") ?? Deno.env.get("SHOP_ADMIN_EMAIL") ?? "";
 
@@ -116,6 +117,21 @@ Deno.serve(async (req: Request) => {
                     .maybeSingle();
                 const saldo = card?.aantal_starts ?? purchase.type;
 
+                let attachments: MailAttachment[] = [];
+                try {
+                    const pdf = await renderBeurtenkaartPdf({
+                        name: purchase.name,
+                        email: purchase.email,
+                        type: purchase.type,
+                        amount: Number(purchase.amount),
+                        purchasedAt: purchase.paid_at ?? new Date().toISOString(),
+                        cardNumber: `BK-${String(purchase.id).slice(0, 8).toUpperCase()}`,
+                    });
+                    attachments = [{ filename: `beurtenkaart-${purchase.type}.pdf`, content: pdf }];
+                } catch (err) {
+                    console.error("PDF beurtenkaart maken mislukt (mail gaat zonder bijlage):", err);
+                }
+
                 await sendShopEmail(
                     purchase.email,
                     `Je ${purchase.type}-beurtenkaart is actief`,
@@ -124,8 +140,11 @@ Deno.serve(async (req: Request) => {
                         `(${euro(purchase.amount)}) is betaald en gekoppeld aan <strong>${escapeHtml(purchase.email)}</strong>.</p>` +
                         `<p>Je hebt nu <strong>${saldo} beurt(en)</strong> op je kaart.</p>` +
                         `<p>Kies bij je volgende inschrijving voor “Ik heb een beurtenkaart” en gebruik ` +
-                        `hetzelfde e-mailadres.</p><p>Tot binnenkort!<br>Juf Valerie</p>`,
+                        `hetzelfde e-mailadres.</p>` +
+                        `<p>In de bijlage vind je je beurtenkaart om af te drukken en bij te houden.</p>` +
+                        `<p>Tot binnenkort!<br>Juf Valerie</p>`,
                     ADMIN_EMAIL,
+                    attachments,
                 );
                 if (ADMIN_EMAIL) {
                     await sendShopEmail(
