@@ -37,6 +37,25 @@ function dateNl(iso: string): string {
     return d ? `${d}/${m}/${y}` : "";
 }
 
+// Dezelfde afbeelding als op de website (beurtenkaart5.jpeg / beurtenkaart10.jpeg).
+const BASE_URL = (Deno.env.get("BASE_URL") ?? "https://jufvalerie.be").replace(/\/+$/, "");
+const imageCache = new Map<number, Uint8Array>();
+
+async function loadCardImage(type: number): Promise<Uint8Array | null> {
+    if (imageCache.has(type)) return imageCache.get(type)!;
+    try {
+        const res = await fetch(`${BASE_URL}/beurtenkaart${type}.jpeg`, { signal: AbortSignal.timeout(8000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Error("geen JPEG");
+        imageCache.set(type, bytes);
+        return bytes;
+    } catch (err) {
+        console.error("Afbeelding beurtenkaart ophalen mislukt, getekende kaart wordt gebruikt:", err);
+        return null;
+    }
+}
+
 export async function renderBeurtenkaartPdf(input: BeurtenkaartPdfInput): Promise<Uint8Array> {
     const doc = await PDFDocument.create();
     doc.setTitle(`${input.type}-beurtenkaart Kleine Wonderwereld`);
@@ -58,13 +77,43 @@ export async function renderBeurtenkaartPdf(input: BeurtenkaartPdfInput): Promis
     const center = (t: string, cx: number, y: number, size: number, f = font, color = black) =>
         text(t, cx - f.widthOfTextAtSize(safe(t), size) / 2, y, size, f, color);
 
-    // ---- Kaart --------------------------------------------------------------
+    // ---- Kaart: foto van de website (fallback: getekende kaart) ------------
     const cardW = 495, cardX = (W - cardW) / 2;
+    const cardTop = 800;
+    let cardY: number;
+
+    const imgBytes = await loadCardImage(input.type);
+    if (imgBytes) {
+        const img = await doc.embedJpg(imgBytes);
+        const imgH = cardW * (img.height / img.width);
+        const infoH = 46;
+        cardY = cardTop - imgH - infoH;
+
+        page.drawRectangle({
+            x: cardX - 8, y: cardY - 8, width: cardW + 16, height: imgH + infoH + 16,
+            borderColor: grey, borderWidth: 0.6, borderDashArray: [4, 3],
+        });
+        text("knip hier", cardX - 6, cardY - 20, 7, font, grey);
+
+        page.drawImage(img, { x: cardX, y: cardTop - imgH, width: cardW, height: imgH });
+
+        // naam/e-mail/kaartnummer onder de foto
+        page.drawRectangle({ x: cardX, y: cardY, width: cardW, height: infoH, color: soft });
+        const half = cardW / 2 - 20;
+        text("Naam", cardX + 14, cardY + 28, 8, bold, grey);
+        text(fit(input.name, font, 11, half - 50), cardX + 64, cardY + 28, 11);
+        text("E-mail", cardX + 14, cardY + 11, 8, bold, grey);
+        text(fit(input.email, font, 10, half + 60), cardX + 64, cardY + 11, 10);
+        const nr = `Kaartnr. ${input.cardNumber}`;
+        text(nr, cardX + cardW - 14 - font.widthOfTextAtSize(nr, 9), cardY + 28, 9, font, grey);
+        const dt = `Aangekocht ${dateNl(input.purchasedAt)}`;
+        text(dt, cardX + cardW - 14 - font.widthOfTextAtSize(dt, 9), cardY + 11, 9, font, grey);
+    } else {
     const rows = Math.ceil(input.type / 5);
     const cell = 82, gap = 11;
     const gridH = rows * cell + (rows - 1) * gap;
     const cardH = 190 + gridH;
-    const cardTop = 800, cardY = cardTop - cardH;
+    cardY = cardTop - cardH;
 
     // knipkader
     page.drawRectangle({
@@ -121,6 +170,7 @@ export async function renderBeurtenkaartPdf(input: BeurtenkaartPdfInput): Promis
         `1 beurt = 1 kind per speelsessie  -  www.jufvalerie.be`,
         cardX + 20, cardY + 14, 8, font, grey,
     );
+    } // einde fallback-kaart
 
     // ---- Uitleg onder de kaart ---------------------------------------------
     let ty = cardY - 55;
@@ -130,7 +180,7 @@ export async function renderBeurtenkaartPdf(input: BeurtenkaartPdfInput): Promis
         `- Schrijf in via www.jufvalerie.be en kies "Ik heb een beurtenkaart".`,
         `- Gebruik daarbij altijd hetzelfde e-mailadres: ${input.email}`,
         "- Per ingeschreven kindje wordt 1 beurt afgeboekt.",
-        "- Neem deze kaart gerust mee: juf Valerie zet een datum en paraaf per beurt.",
+        "- Neem deze kaart gerust mee: juf Valerie kruist per beurt een vakje af.",
         "- Je beurten worden ook digitaal bijgehouden. Ben je de kaart kwijt,",
         "  dan verlies je dus geen beurten.",
         "- Had je al een beurtenkaart? Dan zijn deze beurten bij je saldo opgeteld.",
